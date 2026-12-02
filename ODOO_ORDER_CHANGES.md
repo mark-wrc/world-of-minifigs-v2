@@ -51,9 +51,20 @@ delivered. Cancelling is its own address, so it can be switched off separately.
 - **Never twice.** Every refund from Odoo must carry Odoo's own `requestId`. If
   Odoo sends the same refund again (it timed out and didn't hear the answer), the
   website answers "Refund already made" and moves no money. The same goes for
-  cancelling an order that's already cancelled, and for shipping held items whose
-  tracking number has already shipped. A refund the payment provider refused moved
-  no money, so it may be tried again.
+  cancelling an order that's already cancelled, and for shipping the same held
+  items again with the same tracking number. A refund the payment provider refused
+  moved no money, so it may be tried again.
+- **A tracking number used twice by mistake** (Edmark, 2026-12-01). If held items
+  that are still waiting are sent with a tracking number already used on that
+  order (Shipment 1 or an earlier package), the website refuses with 409
+  "Tracking number already used": "Tracking number … was already used for
+  Shipment N on this order. Check the number on the new package's label." Nothing
+  ships and no email goes out; Odoo shows the message on the order so the admin can
+  fix the number. Upper/lower case and spaces don't matter.
+- **Refunds made in Odoo are labeled** (Edmark, 2026-12-01). In the admin order
+  view, a refund Odoo asked for shows "Made in Odoo" (from its `requestId`, which
+  starts with `odoo-`), like refunds made in the payment provider's dashboard. The
+  id is hidden from the customer's own order pages.
 - **On record.** Everything is recorded as made by the Odoo admin account
   (`INTEGRATION_ADMIN_EMAIL`), like any other admin's change. Without that
   account these addresses refuse the key.

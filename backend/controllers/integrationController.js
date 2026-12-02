@@ -235,20 +235,34 @@ export const shipIntegrationBackorder = async (req, res) => {
   req.body = body;
 
   try {
-    // Already sent: a package with this tracking number has shipped.
+    // A tracking number already used on this order. Either Odoo is sending the same
+    // package again (it didn't hear the first answer): nothing it asks for is still
+    // waiting, so answer "Already shipped" and change nothing. Or it's a mistake (an
+    // old number copied for a new package): refuse it with a clear message, so the
+    // admin fixes the number instead of the package silently never shipping.
     if (body.trackingNumber) {
-      const order = await Order.findById(req.params.id).select("backorders").lean();
+      const order = await Order.findById(req.params.id).select("shipping backorders").lean();
       if (!order) return orderNotFound(res);
-      const sent = (order.backorders || []).filter(
-        (b) =>
-          b.status === BACKORDER_STATUSES.SHIPPED &&
-          b.shipping?.trackingNumber === body.trackingNumber,
+      const sameNumber = (t) => String(t || "").trim().toLowerCase() === body.trackingNumber.toLowerCase();
+      const backorders = order.backorders || [];
+      const sent = backorders.filter((b) => b.status === BACKORDER_STATUSES.SHIPPED && sameNumber(b.shipping?.trackingNumber));
+      const askedFor = Array.isArray(body.lines) ? new Set(body.lines.map((l) => l?.lineKey)) : null;
+      const stillWaiting = backorders.some(
+        (b) => b.status === BACKORDER_STATUSES.AWAITING && (!askedFor || askedFor.has(b.lineKey)),
       );
-      if (sent.length) {
+      if (sent.length && !stillWaiting) {
         return res.status(200).json({
           success: true,
           message: "Already shipped",
           order: { _id: order._id, backorders: order.backorders },
+        });
+      }
+      const usedFor = sameNumber(order.shipping?.trackingNumber) ? 1 : sent.length ? Math.min(...sent.map((b) => b.generation || 2)) : null;
+      if (usedFor) {
+        return res.status(409).json({
+          success: false,
+          message: "Tracking number already used",
+          description: `Tracking number ${body.trackingNumber} was already used for Shipment ${usedFor} on this order. Check the number on the new package's label.`,
         });
       }
     }

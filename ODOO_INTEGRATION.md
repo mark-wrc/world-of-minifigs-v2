@@ -152,7 +152,13 @@ key). Sending the same request twice changes nothing the second time.
 `lineKey` is the line's key as in `shared/orderLines.js` (`p0`, `p1`, … for products).
 `requestId` is Odoo's own id for the refund: sending a refund again with the same
 id answers "Refund already made" and never refunds twice (a refund the payment
-provider refused moved no money, so it may be sent again).
+provider refused moved no money, so it may be sent again). Refunds whose id starts
+with `odoo-` show "Made in Odoo" in the admin order view.
+
+Shipping held items with a tracking number already used on the order: a repeat of
+the same package answers "Already shipped" and changes nothing; if the items asked
+for are still waiting it's a mistake, and the answer is 409 "Tracking number already
+used" with a description naming the shipment it was used for.
 
 **The money switch:** refunds and cancelling work only while the server setting
 `INTEGRATION_REFUNDS` is `on`. Without it (or with any other value) they answer

@@ -2,6 +2,9 @@ import React from "react";
 import { RotateCcw } from "lucide-react";
 import { formatCurrency, formatDate } from "@/utils/formatting";
 
+// Refunds Odoo asked for carry its own refund id (see refundIntegrationOrder).
+const madeInOdoo = (r) => typeof r.requestId === "string" && r.requestId.startsWith("odoo-");
+
 // The refunds made on an order without cancelling it (order.refunds): each
 // with its amount, reason, items and status. Renders nothing when there are
 // none. Used on the admin order view (`admin` shows refused refunds, where the
@@ -90,11 +93,12 @@ const OrderRefunds = ({
                 <span className="font-semibold shrink-0">× {line.quantity}</span>
               </div>
             ))}
-            {admin && (r.source === "gateway" || r.error || RESTOCK[r.restock]) && (
+            {admin && (r.source === "gateway" || madeInOdoo(r) || r.error || RESTOCK[r.restock]) && (
               <div className={`flex flex-wrap items-center justify-between gap-2 p-3 ${text} text-muted-foreground`}>
                 <span>
                   {[
                     r.source === "gateway" && "Made in the payment provider's dashboard",
+                    madeInOdoo(r) && "Made in Odoo",
                     r.error,
                     RESTOCK[r.restock],
                   ]
