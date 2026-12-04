@@ -7,7 +7,10 @@ import {
   useGetGeneralInventoryQuery,
   useGetCollectionsQuery,
 } from "@/redux/api/adminApi";
-import { INVENTORY_CATEGORY_OPTIONS } from "@shared/inventoryData";
+import {
+  INVENTORY_CATEGORY_OPTIONS,
+  isMinifigCategory,
+} from "@shared/inventoryData";
 
 export const ADDON_ITEM_CATEGORIES = INVENTORY_CATEGORY_OPTIONS;
 
@@ -220,7 +223,7 @@ const useDealerAddonManagement = () => {
 
   // For minifigs: group items by collection, returns [{collectionName, items:[]}]
   const groupedMinifigItems = useMemo(() => {
-    if (itemCategory !== "minifigs") return null;
+    if (!isMinifigCategory(itemCategory)) return null;
     const collectionMap = new Map();
     for (const item of sortedInventoryItems) {
       // A minifig can belong to several collections — list it under each.

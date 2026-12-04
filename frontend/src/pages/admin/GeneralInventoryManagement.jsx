@@ -37,7 +37,10 @@ import { display, formatCurrency } from "@/utils/formatting";
 import useGeneralInventoryManagement, {
   INVENTORY_TABS,
 } from "@/hooks/admin/useGeneralInventoryManagement";
-import { BULK_MINIFIG_PART_TYPES } from "@shared/inventoryData";
+import {
+  BULK_MINIFIG_PART_TYPES,
+  isMinifigCategory,
+} from "@shared/inventoryData";
 import {
   ITEM_BADGE_OPTIONS,
   NO_BADGE,
@@ -449,7 +452,7 @@ const GeneralInventoryManagement = () => {
               </SelectContent>
             </Select>
 
-            {activeTab === "minifigs" && (
+            {isMinifigCategory(activeTab) && (
               <Select
                 value={collectionFilter || "all"}
                 onValueChange={handleCollectionFilterChange}
@@ -615,7 +618,7 @@ const GeneralInventoryManagement = () => {
                 isLoadingColors={isLoadingColors}
                 collections={collections}
                 isLoadingCollections={isLoadingCollections}
-                isMinifigsTab={activeTab === "minifigs"}
+                isMinifigsTab={isMinifigCategory(activeTab)}
                 isBulkPartsTab={activeTab === "bulk-minifig-parts"}
                 isSubmitting={isSubmitting}
                 onChange={getItemChangeHandler(index)}

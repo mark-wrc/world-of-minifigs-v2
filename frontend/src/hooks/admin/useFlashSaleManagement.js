@@ -10,6 +10,7 @@ import {
 } from "@/redux/api/adminApi";
 import {
   INVENTORY_CATEGORY_OPTIONS,
+  isMinifigCategory,
   BULK_MINIFIG_PART_TYPES,
 } from "@shared/inventoryData";
 import { extractPaginatedData } from "@/utils/apiHelpers";
@@ -202,7 +203,7 @@ const useFlashSaleManagement = () => {
   );
 
   const groupedMinifigItems = useMemo(() => {
-    if (itemCategory !== "minifigs") return null;
+    if (!isMinifigCategory(itemCategory)) return null;
     const map = new Map();
     for (const item of sortedInventoryItems) {
       const cols = item.collectionIds?.length ? item.collectionIds : [null];

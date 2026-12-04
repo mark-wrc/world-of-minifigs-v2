@@ -4,6 +4,7 @@ export const INVENTORY_CATEGORIES = [
   "accessories",
   "animals",
   "minifigs",
+  "collectible-minifigs",
   "printed-tiles",
   "specialty-bricks",
   "botanicals",
@@ -27,8 +28,13 @@ export const INVENTORY_CATEGORY_OPTIONS = INVENTORY_CATEGORIES.map((value) => ({
 }));
 
 // Categories sold as individual figures, where a "piece" is a minifig.
-// These show "X minifigs/bag" instead of the generic "X pcs/bag".
-export const MINIFIG_CATEGORIES = ["minifigs"];
+// These show "X minifigs/bag" instead of the generic "X pcs/bag", need at
+// least one collection, and are grouped by collection in the item pickers.
+export const MINIFIG_CATEGORIES = ["minifigs", "collectible-minifigs"];
+
+// Is this category one of the minifig categories above?
+export const isMinifigCategory = (category) =>
+  MINIFIG_CATEGORIES.includes(category);
 
 // Unit label for the per-bag piece count, based on the inventory category.
 // Pass `count` so the unit is singular for a single piece, e.g. "minifig/bag"

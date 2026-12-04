@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { isMinifigCategory } from "@shared/inventoryData";
 
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const PHONE_REGEX = /^\(\d{3}\) \d{3}-\d{4}$/;
@@ -575,7 +576,7 @@ export const validateGeneralInventory = (items, isAddMode, activeTab) => {
       return false;
 
     if (
-      activeTab === "minifigs" &&
+      isMinifigCategory(activeTab) &&
       (!Array.isArray(item.collectionIds) || item.collectionIds.length === 0)
     ) {
       toast.error(`${prefix}Collection is required`, {

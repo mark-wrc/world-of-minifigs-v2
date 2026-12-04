@@ -29,7 +29,7 @@ import VisibilitySwitch from "@/components/shared/VisibilitySwitch";
 import AddUpdateItemDialog from "@/components/table/AddUpdateItemDialog";
 import DeleteDialog from "@/components/table/DeleteDialog";
 import { formatCurrency, display } from "@/utils/formatting";
-import { perBagUnit } from "@shared/inventoryData";
+import { isMinifigCategory, perBagUnit } from "@shared/inventoryData";
 import CommonImage from "@/components/shared/CommonImage";
 import MediaUpload from "@/components/shared/MediaUpload";
 import useDealerAddonManagement, {
@@ -387,7 +387,7 @@ const DealerAddonManagement = () => {
                         <div className="p-2 text-sm text-center text-muted-foreground">
                           No items found
                         </div>
-                      ) : itemCategory === "minifigs" && groupedMinifigItems ? (
+                      ) : isMinifigCategory(itemCategory) && groupedMinifigItems ? (
                         groupedMinifigItems.map((group) => (
                           <div key={group.collectionName}>
                             <div className="p-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide">

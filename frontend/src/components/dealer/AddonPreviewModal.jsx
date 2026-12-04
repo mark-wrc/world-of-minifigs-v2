@@ -43,7 +43,11 @@ import CommonImage from "@/components/shared/CommonImage";
 import QuantityControl from "@/components/shared/QuantityControl";
 import ProductSort from "@/components/products/ProductSort";
 import { SORT_OPTIONS } from "@/constant/productFilters";
-import { BULK_MINIFIG_PART_TYPES, perBagUnit } from "@shared/inventoryData";
+import {
+  BULK_MINIFIG_PART_TYPES,
+  isMinifigCategory,
+  perBagUnit,
+} from "@shared/inventoryData";
 import { ITEM_BADGES } from "@shared/itemBadges";
 import ItemBadge, { FlashSaleBadge } from "@/components/shared/ItemBadge";
 import DiscountBadge from "@/components/shared/DiscountBadge";
@@ -255,7 +259,7 @@ const AddonPreviewModal = ({
   const [selectedCollection, setSelectedCollection] = useState(null);
 
   const isMinifigs =
-    items.length > 0 && items.every((i) => i.category === "minifigs");
+    items.length > 0 && items.every((i) => isMinifigCategory(i.category));
 
   const isBulkParts =
     items.length > 0 && items.every((i) => i.category === "bulk-minifig-parts");

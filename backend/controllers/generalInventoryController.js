@@ -2,7 +2,10 @@ import GeneralInventory, {
   INVENTORY_CATEGORIES,
   BULK_MINIFIG_PART_TYPES,
 } from "../models/generalInventory.model.js";
-import { categoryLabel } from "../../shared/inventoryData.js";
+import {
+  categoryLabel,
+  isMinifigCategory,
+} from "../../shared/inventoryData.js";
 import { UPLOAD_FOLDERS } from "./uploadController.js";
 import Collection from "../models/collection.model.js";
 import Color from "../models/color.model.js";
@@ -174,7 +177,7 @@ const validateInventoryRow = async (item) => {
       `Category must be one of: ${INVENTORY_CATEGORIES.join(", ")}`,
     );
 
-  if (category === "minifigs" && collectionIdList.length === 0)
+  if (isMinifigCategory(category) && collectionIdList.length === 0)
     throw new Error("At least one collection is required for minifig items");
 
   if (category === "bulk-minifig-parts") {
@@ -340,7 +343,7 @@ export const createGeneralInventoryBulk = async (req, res) => {
         stock: Number(stock),
         colorId,
         category,
-        collectionIds: category === "minifigs" ? collectionIdList : [],
+        collectionIds: isMinifigCategory(category) ? collectionIdList : [],
         partType: category === "bulk-minifig-parts" ? partType : null,
         // Honor the visibility toggle on create; default to active when omitted.
         isActive: isActive === undefined ? true : Boolean(isActive),
@@ -821,7 +824,7 @@ export const updateGeneralInventory = async (req, res) => {
       const effectiveCollectionIds = hasCollectionUpdate
         ? collectionIdList
         : inventory.collectionIds;
-      if (category === "minifigs" && effectiveCollectionIds.length === 0) {
+      if (isMinifigCategory(category) && effectiveCollectionIds.length === 0) {
         return res.status(400).json({
           success: false,
           message: "Collection is required",

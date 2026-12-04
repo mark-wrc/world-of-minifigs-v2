@@ -36,6 +36,7 @@ import VisibilitySwitch from "@/components/shared/VisibilitySwitch";
 import AddUpdateItemDialog from "@/components/table/AddUpdateItemDialog";
 import DeleteDialog from "@/components/table/DeleteDialog";
 import { formatCurrency, display } from "@/utils/formatting";
+import { isMinifigCategory } from "@shared/inventoryData";
 import useFlashSaleManagement, {
   FLASH_SALE_ITEM_CATEGORIES,
   FLASH_SALE_STATUS_FILTERS,
@@ -177,7 +178,7 @@ const FlashSaleManagement = () => {
       );
     }
     const groups =
-      (itemCategory === "minifigs" && groupedMinifigItems) ||
+      (isMinifigCategory(itemCategory) && groupedMinifigItems) ||
       (itemCategory === "bulk-minifig-parts" && groupedBulkPartItems) ||
       null;
 

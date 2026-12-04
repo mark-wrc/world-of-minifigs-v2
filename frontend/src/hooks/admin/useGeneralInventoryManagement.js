@@ -18,7 +18,10 @@ import {
 } from "@/utils/cloudinaryUpload";
 import useMediaPreview from "@/hooks/admin/useMediaPreview";
 import useAdminCrud from "@/hooks/admin/useAdminCrud";
-import { INVENTORY_CATEGORY_OPTIONS } from "@shared/inventoryData";
+import {
+  INVENTORY_CATEGORY_OPTIONS,
+  isMinifigCategory,
+} from "@shared/inventoryData";
 import { NO_BADGE, normalizeItemBadge } from "@shared/itemBadges";
 import { toast } from "sonner";
 
@@ -104,7 +107,7 @@ const useGeneralInventoryManagement = () => {
   // Switch tab and clear filters that only apply to other tabs
   const handleTabChange = useCallback((value) => {
     setActiveTab(value);
-    if (value !== "minifigs") setCollectionFilter("");
+    if (!isMinifigCategory(value)) setCollectionFilter("");
     if (value !== "bulk-minifig-parts") setPartTypeFilter("");
   }, []);
 
@@ -150,7 +153,7 @@ const useGeneralInventoryManagement = () => {
       stock: stockFilter || undefined,
       status: statusFilter || undefined,
       collectionId:
-        activeTab === "minifigs" ? collectionFilter || undefined : undefined,
+        isMinifigCategory(activeTab) ? collectionFilter || undefined : undefined,
       partType:
         activeTab === "bulk-minifig-parts"
           ? partTypeFilter || undefined
@@ -345,7 +348,7 @@ const useGeneralInventoryManagement = () => {
       stock: Number(item.stock),
       colorId: item.color,
       category: activeTab,
-      collectionIds: activeTab === "minifigs" ? item.collectionIds || [] : [],
+      collectionIds: isMinifigCategory(activeTab) ? item.collectionIds || [] : [],
       partType: activeTab === "bulk-minifig-parts" ? item.partType : null,
     });
 
