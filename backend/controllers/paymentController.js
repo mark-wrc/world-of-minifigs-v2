@@ -26,6 +26,10 @@ import Order from "../models/order.model.js";
 import Shipment from "../models/shipment.model.js";
 import { buildLineItem } from "../utils/payment/index.js";
 import {
+  checkDiscountCode,
+  toAppliedDiscount,
+} from "../services/discountCodeService.js";
+import {
   computeShippingInsurance,
   SHIPPING_INSURANCE_LABEL,
 } from "../services/payment/paymentConfig.js";
@@ -207,9 +211,27 @@ export const createCheckoutSession = async (req, res) => {
           ? `${FRONTEND_URL}/dealers`
           : FRONTEND_URL;
 
+    // This checkout's items, before insurance, shipping and tax.
+    const itemsSubtotal = sumLineItems(lineItems);
+
+    // Discount code typed in the cart (Admin > Discount Codes). Checked again
+    // here against the real items; the cart only showed a preview.
+    let discount;
+    if (body.discountCode) {
+      const checked = await checkDiscountCode({
+        rawCode: body.discountCode,
+        orderType: metadata.orderType,
+        userId,
+        itemsSubtotal,
+      });
+      if (checked.error) return sendError(res, checked.error);
+      discount = toAppliedDiscount(checked);
+      fulfillment.discount = discount;
+    }
+
     if (body.shippingInsurance === true && !isHeld) {
       fulfillment.shippingInsurance = addShippingInsurance(lineItems, {
-        itemsSubtotal: sumLineItems(lineItems),
+        itemsSubtotal,
       });
     }
 
@@ -229,6 +251,13 @@ export const createCheckoutSession = async (req, res) => {
       cancelUrl,
       // Held orders pay shipping later, in one flat fee for everything held.
       chargeShipping: !isHeld,
+      // A website code replaces the gateway's own code box for this checkout.
+      ...(discount && {
+        discount: {
+          code: discount.code,
+          amountCents: Math.round(discount.amount * 100),
+        },
+      }),
     });
 
     // Square: remember its order so the success page can check the payment

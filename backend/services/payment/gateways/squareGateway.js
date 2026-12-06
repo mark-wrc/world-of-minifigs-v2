@@ -85,6 +85,7 @@ const createCheckout = async ({
   chargeShipping = true,
   allowPromotions = true,
   returnPath = "/checkout/success",
+  discount,
 }) => {
   const country = resolveShippingCountry(shippingCountry);
   const { draftId } = metadata;
@@ -96,6 +97,19 @@ const createCheckout = async ({
       locationId: process.env.SQUARE_LOCATION_ID,
       referenceId: userId.toString(),
       lineItems: lineItems.map(toSquareLineItem),
+      // A website discount code (Admin > Discount Codes): a fixed amount off
+      // the items. The shipping fee is a service charge, so it isn't touched.
+      ...(discount && {
+        discounts: [
+          {
+            uid: "website-code",
+            name: discount.code,
+            type: "FIXED_AMOUNT",
+            amountMoney: toMoney(discount.amountCents),
+            scope: "ORDER",
+          },
+        ],
+      }),
       // No `taxes` — Square orders carry no sales tax in v1 (SQUARE_PAYMENT.MD G2).
       metadata: {
         ...metadata,
@@ -118,7 +132,8 @@ const createCheckout = async ({
       }),
       allowTipping: false,
       // Our promo codes are Stripe coupons; Square coupons are a separate system.
-      enableCoupon: allowPromotions,
+      // With a website code applied, Square's own coupon box is off.
+      enableCoupon: allowPromotions && !discount,
       enableLoyalty: false,
       ...(process.env.SQUARE_SUPPORT_EMAIL && {
         merchantSupportEmail: process.env.SQUARE_SUPPORT_EMAIL,

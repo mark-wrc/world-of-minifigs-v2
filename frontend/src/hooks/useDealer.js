@@ -1044,6 +1044,7 @@ export const useDealer = () => {
       insuranceEnabled,
       insuranceAmount,
       itemsSubtotal: itemsTotalPrice,
+      orderType: channel,
       canCheckout,
       maxBundleQuantity: MAX_BUNDLE_QUANTITY,
     },

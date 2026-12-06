@@ -58,6 +58,7 @@ export const adminApi = createApi({
     "Category",
     "SubCategory",
     "SkillLevel",
+    "DiscountCode",
     "Collection",
     "SubCollection",
     "User",
@@ -595,6 +596,39 @@ export const adminApi = createApi({
       invalidatesTags: ["RewardAddon"],
     }),
 
+    // ==================== Discount Codes ====================
+    getDiscountCodes: builder.query({
+      query: (params = {}) => ({
+        url: "/discount-codes",
+        method: "GET",
+        params: buildPaginationParams(params),
+      }),
+      providesTags: ["DiscountCode"],
+    }),
+    createDiscountCode: builder.mutation({
+      query: (data) => ({
+        url: "/discount-codes",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["DiscountCode"],
+    }),
+    updateDiscountCode: builder.mutation({
+      query: ({ id, ...data }) => ({
+        url: `/discount-codes/${id}`,
+        method: "PUT",
+        body: data,
+      }),
+      invalidatesTags: ["DiscountCode"],
+    }),
+    deleteDiscountCode: builder.mutation({
+      query: (id) => ({
+        url: `/discount-codes/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["DiscountCode"],
+    }),
+
     // ==================== SkillLevel Management ====================
     // Get all skillLevels
     getSkillLevels: builder.query({
@@ -946,6 +980,11 @@ export const {
   useCreateRewardAddonMutation,
   useUpdateRewardAddonMutation,
   useDeleteRewardAddonMutation,
+
+  useGetDiscountCodesQuery,
+  useCreateDiscountCodeMutation,
+  useUpdateDiscountCodeMutation,
+  useDeleteDiscountCodeMutation,
 
   useGetSkillLevelsQuery,
   useCreateSkillLevelMutation,

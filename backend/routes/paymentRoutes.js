@@ -9,6 +9,7 @@ import {
   getPaymentConfig,
 } from "../controllers/paymentController.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
+import { checkDiscountCodeForCustomer } from "../controllers/discountCodeController.js";
 
 const router = express.Router();
 
@@ -35,6 +36,14 @@ router.post(
   createCheckoutSession,
 );
 router.get("/confirm-order", authenticate, confirmOrder);
+
+// The cart's discount code box: does this code work, and what does it take off?
+router.post(
+  "/discount-code/check",
+  express.json(),
+  authenticate,
+  checkDiscountCodeForCustomer,
+);
 
 // Pay Now, Ship Later — one flat-fee checkout to ship every held order.
 router.post(

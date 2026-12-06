@@ -83,6 +83,35 @@ const findOrCreateStripeCustomer = async (userId) => {
   return customer.id;
 };
 
+// One Stripe coupon per website code and amount ("wom-SUMMER10-1250" is
+// $12.50 off), reused by every checkout that comes to the same amount, so the
+// Stripe dashboard doesn't fill up with one coupon per order. It only takes a
+// fixed amount off; the website already worked the amount out.
+const findOrCreateWebsiteCoupon = async ({ code, amountCents }) => {
+  const stripe = getStripe();
+  const id = `wom-${code}-${amountCents}`;
+  try {
+    return (await stripe.coupons.retrieve(id)).id;
+  } catch (err) {
+    if (err?.statusCode !== 404 && err?.code !== "resource_missing") throw err;
+  }
+  try {
+    const coupon = await stripe.coupons.create({
+      id,
+      amount_off: amountCents,
+      currency: "usd",
+      duration: "once",
+      name: code.slice(0, 40),
+      metadata: { source: "website", code },
+    });
+    return coupon.id;
+  } catch (err) {
+    // Another checkout made the same coupon a moment ago.
+    if (err?.code === "resource_already_exists") return id;
+    throw err;
+  }
+};
+
 const createCheckout = async ({
   lineItems,
   shippingCountry,
@@ -93,6 +122,7 @@ const createCheckout = async ({
   chargeShipping = true,
   allowPromotions = true,
   returnPath = "/checkout/success",
+  discount,
 }) => {
   // Try to get/create a linked Stripe customer for tax exemption support
   // Falls back to customer_email if Stripe customer API is unavailable
@@ -108,11 +138,23 @@ const createCheckout = async ({
     customerParam = { customer_email: email };
   }
 
+  const sessionConfig = buildStripeSessionConfig(shippingCountry, {
+    chargeShipping,
+    allowPromotions,
+  });
+
+  // A website discount code (Admin > Discount Codes) goes on as a fixed-amount
+  // Stripe coupon. Stripe refuses a session that has both `discounts` and
+  // `allow_promotion_codes`, so its own code box is off for this checkout.
+  if (discount) {
+    delete sessionConfig.allow_promotion_codes;
+    sessionConfig.discounts = [
+      { coupon: await findOrCreateWebsiteCoupon(discount) },
+    ];
+  }
+
   const session = await getStripe().checkout.sessions.create({
-    ...buildStripeSessionConfig(shippingCountry, {
-      chargeShipping,
-      allowPromotions,
-    }),
+    ...sessionConfig,
     line_items: lineItems.map(toStripeLineItem),
     success_url: `${FRONTEND_URL}${returnPath}?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: cancelUrl,

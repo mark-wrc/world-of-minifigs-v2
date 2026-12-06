@@ -263,6 +263,13 @@ const orderSchema = new mongoose.Schema(
             promotionCodeId: { type: String },
             percentOff: { type: Number, min: 0, max: 100 },
             amountOff: { type: Number, min: 0 },
+            // Set when the code was made in Admin > Discount Codes
+            // (source "website"); empty for Stripe / Square codes.
+            discountCodeId: {
+              type: mongoose.Schema.Types.ObjectId,
+              ref: "DiscountCode",
+            },
+            source: { type: String },
           },
           { _id: false },
         ),
@@ -389,6 +396,8 @@ orderSchema.index({ orderType: 1 });
 orderSchema.index({ "refund.status": 1 });
 orderSchema.index({ "backorders.status": 1 }, { sparse: true });
 orderSchema.index({ "refunds.gatewayRefundId": 1 }, { sparse: true });
+// Counting a discount code's uses (Admin > Discount Codes).
+orderSchema.index({ "payment.discount.discountCodeId": 1 }, { sparse: true });
 orderSchema.index({ "payment.stripePaymentIntentId": 1 });
 orderSchema.index({ "payment.stripeSessionId": 1 });
 orderSchema.index({ "payment.checkoutSessionId": 1 });
