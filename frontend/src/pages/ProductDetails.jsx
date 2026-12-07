@@ -14,6 +14,7 @@ import ShippingCountrySelect from "@/components/shared/ShippingCountrySelect";
 import PaymentMethodSelect from "@/components/shared/PaymentMethodSelect";
 import ShippingPlanSelect from "@/components/shared/ShippingPlanSelect";
 import ShippingInsuranceOption from "@/components/shared/ShippingInsuranceOption";
+import DiscountCodeBox from "@/components/shared/DiscountCodeBox";
 import RelatedProducts from "@/components/products/RelatedProducts";
 import { useProductDetails } from "@/hooks/useProductDetails";
 import { formatCurrency } from "@/utils/formatting";
@@ -365,6 +366,10 @@ const ProductDetails = () => {
               />
               <ShippingPlanSelect disabled={isCheckoutLoading} />
               <PaymentMethodSelect disabled={isCheckoutLoading} />
+              <DiscountCodeBox
+                itemsSubtotal={(Number(displayPrice) || 0) * quantity}
+                disabled={isCheckoutLoading}
+              />
               <ShippingInsuranceOption
                 itemsSubtotal={(Number(displayPrice) || 0) * quantity}
                 disabled={isCheckoutLoading}

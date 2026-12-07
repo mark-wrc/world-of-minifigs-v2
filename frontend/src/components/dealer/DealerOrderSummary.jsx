@@ -5,6 +5,7 @@ import ShippingCountrySelect from "@/components/shared/ShippingCountrySelect";
 import PaymentMethodSelect from "@/components/shared/PaymentMethodSelect";
 import ShippingPlanSelect from "@/components/shared/ShippingPlanSelect";
 import ShippingInsuranceOption from "@/components/shared/ShippingInsuranceOption";
+import DiscountCodeBox from "@/components/shared/DiscountCodeBox";
 import { formatCurrency } from "@/utils/formatting";
 import { ChevronDown, ChevronUp, ShoppingCart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -372,6 +373,11 @@ const DealerOrderSummary = ({
                 className="mb-4"
               />
               <PaymentMethodSelect
+                disabled={isCheckoutLoading}
+                className="mb-4"
+              />
+              <DiscountCodeBox
+                itemsSubtotal={itemsSubtotal}
                 disabled={isCheckoutLoading}
                 className="mb-4"
               />

@@ -9,6 +9,7 @@ import ShippingCountrySelect from "@/components/shared/ShippingCountrySelect";
 import PaymentMethodSelect from "@/components/shared/PaymentMethodSelect";
 import ShippingPlanSelect from "@/components/shared/ShippingPlanSelect";
 import ShippingInsuranceOption from "@/components/shared/ShippingInsuranceOption";
+import DiscountCodeBox from "@/components/shared/DiscountCodeBox";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import EmptyCartView from "@/components/cart/EmptyCartView";
 import CartItem from "@/components/cart/CartItem";
@@ -66,6 +67,10 @@ const CartView = ({
         <ShippingCountrySelect disabled={isCheckoutLoading} />
         <ShippingPlanSelect disabled={isCheckoutLoading} />
         <PaymentMethodSelect disabled={isCheckoutLoading} />
+        <DiscountCodeBox
+          itemsSubtotal={Number(totalPrice) || 0}
+          disabled={isCheckoutLoading}
+        />
         <ShippingInsuranceOption
           itemsSubtotal={Number(totalPrice) || 0}
           disabled={isCheckoutLoading}

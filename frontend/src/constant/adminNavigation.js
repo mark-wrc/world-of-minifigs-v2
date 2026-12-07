@@ -13,6 +13,7 @@ import {
   Image,
   ChartCandlestick,
   Zap,
+  TicketPercent,
 } from "lucide-react";
 
 export const adminNavigation = [
@@ -45,6 +46,12 @@ export const adminNavigation = [
     label: "Flash Sales",
     path: "flash-sales",
     icon: Zap,
+  },
+  {
+    id: "discount-codes",
+    label: "Discount Codes",
+    path: "discount-codes",
+    icon: TicketPercent,
   },
   {
     id: "product-color",

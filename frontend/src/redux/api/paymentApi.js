@@ -36,6 +36,14 @@ export const paymentApi = createApi({
         body: data,
       }),
     }),
+    // Discount code box: { code, itemsSubtotal } -> { discount }.
+    checkDiscountCode: builder.mutation({
+      query: (data) => ({
+        url: "/discount-code/check",
+        method: "POST",
+        body: data,
+      }),
+    }),
     // Stripe confirms by its session id; Square by our checkout reference.
     confirmOrder: builder.query({
       query: ({ gateway, ref }) => ({
@@ -67,6 +75,7 @@ export const paymentApi = createApi({
 export const {
   useGetPaymentConfigQuery,
   useCreateCheckoutSessionMutation,
+  useCheckDiscountCodeMutation,
   useConfirmOrderQuery,
   useShipHeldOrdersMutation,
   useConfirmShipmentQuery,

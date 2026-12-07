@@ -16,6 +16,8 @@ export const useCheckout = () => {
   const { gateway } = usePaymentGateway();
   const { checkoutFields } = useShippingPlan();
   const { shippingMode, shippingInsurance } = checkoutFields;
+  // Discount code applied in the code box (cart, Buy Now or order summary).
+  const discount = useSelector((state) => state.shipping.discount);
   const [createCheckoutSession, { isLoading: isCheckoutLoading }] =
     useCreateCheckoutSessionMutation();
 
@@ -35,6 +37,7 @@ export const useCheckout = () => {
           shippingMode,
           // Dealer / wholesale payloads override this with their own choice.
           shippingInsurance,
+          ...(discount && { discountCode: discount.code }),
           ...payload,
         }).unwrap();
         if (res?.url) {
@@ -56,6 +59,7 @@ export const useCheckout = () => {
       gateway,
       shippingMode,
       shippingInsurance,
+      discount,
       createCheckoutSession,
     ],
   );

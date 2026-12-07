@@ -33,6 +33,10 @@ const initialState = {
   // Optional 0.5% shipping insurance on retail checkouts and on "Ship all
   // now". Dealer / wholesale pages keep their own (drafted) choice.
   insurance: false,
+  // Discount code applied in the cart (Admin > Discount Codes):
+  // { code, kind, value } or null. Not kept after a
+  // page reload; checkout checks it again on the server.
+  discount: null,
 };
 
 const shippingSlice = createSlice({
@@ -52,6 +56,9 @@ const shippingSlice = createSlice({
     setShippingInsurance: (state, action) => {
       state.insurance = Boolean(action.payload);
     },
+    setDiscount: (state, action) => {
+      state.discount = action.payload || null;
+    },
   },
 });
 
@@ -59,6 +66,7 @@ export const {
   setShippingCountry,
   setShippingMode,
   setShippingInsurance,
+  setDiscount,
 } = shippingSlice.actions;
 
 export default shippingSlice.reducer;

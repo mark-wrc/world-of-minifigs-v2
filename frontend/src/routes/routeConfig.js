@@ -37,6 +37,7 @@ import OrderManagement from "@/pages/admin/OrderManagement";
 import UserManagement from "@/pages/admin/UserManagement";
 import GeneralInventoryManagement from "@/pages/admin/GeneralInventoryManagement";
 import FlashSaleManagement from "@/pages/admin/FlashSaleManagement";
+import DiscountCodeManagement from "@/pages/admin/DiscountCodeManagement";
 
 // Public routes
 export const publicRoutes = [
@@ -200,6 +201,10 @@ export const adminRoutes = [
       {
         path: "flash-sales",
         element: FlashSaleManagement,
+      },
+      {
+        path: "discount-codes",
+        element: DiscountCodeManagement,
       },
     ],
   },
