@@ -6,7 +6,7 @@ import {
   createPaginationResponse,
 } from "../utils/pagination.js";
 import { AUDIT_POPULATE } from "../utils/populateHelpers.js";
-import { checkDiscountCode } from "../services/discountCodeService.js";
+import { checkDiscountCode, countUses } from "../services/discountCodeService.js";
 import {
   DISCOUNT_KINDS,
   normalizeDiscountCode,
@@ -53,6 +53,34 @@ const readForm = (body, { partial = false } = {}) => {
     fields.value = Math.round(value * 100) / 100;
   }
 
+  if (has("minOrder")) {
+    const min = body.minOrder === "" || body.minOrder === null ? 0 : Number(body.minOrder);
+    if (!Number.isFinite(min) || min < 0) {
+      return { error: ["Check the minimum order", "Leave it empty for no minimum."] };
+    }
+    fields.minOrder = Math.round(min * 100) / 100;
+  }
+
+  if (has("maxUses")) {
+    if (body.maxUses === "" || body.maxUses === null) fields.maxUses = null;
+    else {
+      const max = Number(body.maxUses);
+      if (!Number.isInteger(max) || max < 1) {
+        return { error: ["Check the number of uses", "A whole number, 1 or more. Leave it empty for no limit."] };
+      }
+      fields.maxUses = max;
+    }
+  }
+
+  if (has("endsAt")) {
+    if (body.endsAt === "" || body.endsAt === null) fields.endsAt = null;
+    else {
+      const d = new Date(body.endsAt);
+      if (Number.isNaN(d.getTime())) return { error: ["Check the end date", "It isn't a real date."] };
+      fields.endsAt = d;
+    }
+  }
+
   if (has("isActive")) fields.isActive = body.isActive !== false;
 
   return { fields };
@@ -76,6 +104,8 @@ export const getDiscountCodes = async (req, res) => {
       sort: { createdAt: -1 },
       populate: AUDIT_POPULATE,
     });
+    // How many orders used each code (counted from the orders; cancelled ones don't count).
+    result.data = await Promise.all(result.data.map(async (c) => ({ ...c, uses: await countUses(c) })));
     return res.status(200).json(createPaginationResponse(result, "discountCodes"));
   } catch (error) {
     return serverError(res, "Load discount codes", error);
@@ -94,6 +124,7 @@ export const createDiscountCode = async (req, res) => {
       return bad(res, "Code already exists", `There is already a code called ${fields.code}.`, 409);
     }
 
+    for (const k of ["maxUses", "endsAt"]) if (fields[k] === null) delete fields[k];
     const discountCode = await DiscountCode.create({
       ...fields,
       createdBy: req.user._id,
@@ -113,7 +144,8 @@ export const createDiscountCode = async (req, res) => {
 
 //------------------------------------------------ Admin: edit ------------------------------------------
 // Orders that already used a code keep the name and amount they were charged;
-// an edit only changes what later checkouts get.
+// an edit only changes what later checkouts get. A used code can't be renamed,
+// because its uses are counted by its name.
 export const updateDiscountCode = async (req, res) => {
   try {
     const { id } = req.params;
@@ -124,6 +156,13 @@ export const updateDiscountCode = async (req, res) => {
     const { fields, error } = readForm(req.body || {}, { partial: true });
     if (error) return bad(res, ...error);
 
+    if (fields.code && fields.code !== discountCode.code && (await countUses(discountCode)) > 0) {
+      return bad(
+        res,
+        "Code name can't change",
+        `${discountCode.code} has already been used on orders. Turn it off and make a new code instead.`,
+      );
+    }
     if (fields.code && fields.code !== discountCode.code &&
         (await DiscountCode.exists({ code: fields.code, _id: { $ne: id } }))) {
       return bad(res, "Code already exists", `There is already a code called ${fields.code}.`, 409);
@@ -132,7 +171,8 @@ export const updateDiscountCode = async (req, res) => {
     const problem = checkPercent({ ...discountCode.toObject(), ...fields });
     if (problem) return bad(res, ...problem);
 
-    Object.assign(discountCode, fields, { updatedBy: req.user._id });
+    for (const [k, v] of Object.entries(fields)) discountCode[k] = v === null ? undefined : v;
+    discountCode.updatedBy = req.user._id;
     await discountCode.save();
 
     return res.status(200).json({
@@ -186,6 +226,7 @@ export const checkDiscountCodeForCustomer = async (req, res) => {
         code: discountCode.code,
         kind: discountCode.kind,
         value: discountCode.value,
+        minOrder: discountCode.minOrder || 0,
         summary,
         amount,
       },

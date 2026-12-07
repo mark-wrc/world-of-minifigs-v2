@@ -9,6 +9,7 @@ import {
 import sendEmail from "../../utils/sendEmail.js";
 import { getAdminNewOrderTemplate } from "../../utils/Email/orderEmails.js";
 import { getShippingCountry } from "../../../shared/shippingData.js";
+import { WEBSITE_CODE_LABEL } from "../../../shared/discountCodes.js";
 import { consolidateWithOrder } from "../shipmentService.js";
 
 // ------------------------- Draft Management (Scalability) -------------------------
@@ -109,7 +110,7 @@ export async function createOrderRecord(
     ? {
         ...(discount || {}),
         amount: discount?.amount ?? applied.amount,
-        couponName: "Discount code",
+        couponName: WEBSITE_CODE_LABEL,
         promotionCode: applied.code,
         percentOff: applied.kind === "percent" ? applied.value : undefined,
         amountOff:

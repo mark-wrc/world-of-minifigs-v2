@@ -9,8 +9,10 @@ import {
 import VisibilitySwitch from "@/components/shared/VisibilitySwitch";
 import {
   AdminFormInput,
+  AdminFormNumberInput,
   AdminFormSelect,
 } from "@/components/shared/AdminFormInput";
+import { formatCurrency } from "@/utils/formatting";
 import AddUpdateItemDialog from "@/components/table/AddUpdateItemDialog";
 import DeleteDialog from "@/components/table/DeleteDialog";
 import useDiscountCodeManagement from "@/hooks/admin/useDiscountCodeManagement";
@@ -20,6 +22,13 @@ const KIND_OPTIONS = [
   { value: DISCOUNT_KINDS.PERCENT, label: "Percent off (%)" },
   { value: DISCOUNT_KINDS.AMOUNT, label: "Dollar amount off ($)" },
 ];
+
+const shortDate = (value) =>
+  new Date(value).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 
 const DiscountCodeManagement = () => {
   const {
@@ -92,6 +101,20 @@ const DiscountCodeManagement = () => {
 
             <TableCell>
               {describeDiscount(item)}
+              {item.minOrder > 0 && (
+                <span className="block text-xs text-muted-foreground">
+                  Orders of {formatCurrency(item.minOrder)}+
+                </span>
+              )}
+            </TableCell>
+
+            <TableCell>
+              {item.endsAt ? shortDate(item.endsAt) : "No end date"}
+            </TableCell>
+
+            <TableCell>
+              {item.uses || 0}
+              {item.maxUses ? ` of ${item.maxUses}` : ""}
             </TableCell>
 
             <StatusCell isActive={item.isActive} />
@@ -148,6 +171,42 @@ const DiscountCodeManagement = () => {
               required
             />
           </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <AdminFormInput
+              label="Minimum order ($)"
+              name="minOrder"
+              inputMode="decimal"
+              placeholder="No minimum"
+              value={formData.minOrder}
+              onChange={handleChange}
+              disabled={isSubmitting}
+            />
+            <AdminFormNumberInput
+              label="Times it can be used"
+              name="maxUses"
+              placeholder="No limit"
+              value={formData.maxUses}
+              onChange={handleChange}
+              disabled={isSubmitting}
+            />
+          </div>
+          <p className="-mt-2 text-xs text-muted-foreground">
+            The minimum is the items only, before shipping and tax. Cancelled
+            orders give their use back.
+          </p>
+
+          <AdminFormInput
+            label="End date (optional)"
+            name="endsAt"
+            type="date"
+            value={formData.endsAt}
+            onChange={handleChange}
+            disabled={isSubmitting}
+          />
+          <p className="-mt-2 text-xs text-muted-foreground">
+            The code works until the end of that day. Empty = no end date.
+          </p>
 
           <VisibilitySwitch
             label="Active"

@@ -34,7 +34,7 @@ const initialState = {
   // now". Dealer / wholesale pages keep their own (drafted) choice.
   insurance: false,
   // Discount code applied in the cart (Admin > Discount Codes):
-  // { code, kind, value } or null. Not kept after a
+  // { code, kind, value, minOrder } or null. Not kept after a
   // page reload; checkout checks it again on the server.
   discount: null,
 };

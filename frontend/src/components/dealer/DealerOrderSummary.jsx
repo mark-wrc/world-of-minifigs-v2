@@ -6,6 +6,7 @@ import PaymentMethodSelect from "@/components/shared/PaymentMethodSelect";
 import ShippingPlanSelect from "@/components/shared/ShippingPlanSelect";
 import ShippingInsuranceOption from "@/components/shared/ShippingInsuranceOption";
 import DiscountCodeBox from "@/components/shared/DiscountCodeBox";
+import { useAppliedDiscount } from "@/hooks/useAppliedDiscount";
 import { formatCurrency } from "@/utils/formatting";
 import { ChevronDown, ChevronUp, ShoppingCart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -125,6 +126,9 @@ const DealerOrderSummary = ({
   onRemoveBundle,
 }) => {
   const [expandedAddons, setExpandedAddons] = useState({});
+  // Discount code from the box below; the total shows the price after it.
+  const { discount, amount: discountAmount } = useAppliedDiscount(itemsSubtotal);
+  const totalAfterDiscount = Math.max(0, totalOrderPrice - discountAmount);
 
   const toggleAddon = (id) => {
     setExpandedAddons((prev) => ({
@@ -399,6 +403,16 @@ const DealerOrderSummary = ({
                     {formatCurrency(itemsSubtotal)}
                   </span>
                 </div>
+                {discountAmount > 0 && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">
+                      Discount ({discount.code})
+                    </span>
+                    <span className="font-semibold">
+                      -{formatCurrency(discountAmount)}
+                    </span>
+                  </div>
+                )}
                 {insuranceEnabled && insuranceAmount > 0 && (
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">
@@ -421,7 +435,7 @@ const DealerOrderSummary = ({
               Total Amount
             </span>
             <p className="text-3xl font-black text-success dark:text-accent">
-              {formatCurrency(totalOrderPrice)}
+              {formatCurrency(totalAfterDiscount)}
             </p>
           </div>
 
@@ -442,7 +456,7 @@ const DealerOrderSummary = ({
               Total
             </p>
             <p className="text-xl font-black text-success dark:text-accent">
-              {formatCurrency(totalOrderPrice)}
+              {formatCurrency(totalAfterDiscount)}
             </p>
           </div>
           <CheckoutButton

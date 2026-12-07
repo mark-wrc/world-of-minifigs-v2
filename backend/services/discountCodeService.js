@@ -1,9 +1,29 @@
 import DiscountCode from "../models/discountCode.model.js";
+import Order from "../models/order.model.js";
+import { ORDER_STATUSES } from "../constants/orderConstants.js";
 import {
   normalizeDiscountCode,
   computeDiscountAmount,
   describeDiscount,
+  WEBSITE_CODE_LABEL,
 } from "../../shared/discountCodes.js";
+
+// ------------------------- Uses ----------------------------
+
+// Orders that used a website code, found by the code's name on the order
+// (payment.discount.promotionCode, where Stripe codes are recorded too; website
+// codes are told apart by couponName). Only orders made since the code itself
+// was made count, so a deleted code's old orders don't count against a new code
+// with the same name. Cancelled orders don't count: cancelling gives the use back.
+const usedByQuery = (discountCode) => ({
+  "payment.discount.promotionCode": discountCode.code,
+  "payment.discount.couponName": WEBSITE_CODE_LABEL,
+  status: { $ne: ORDER_STATUSES.CANCELLED },
+  ...(discountCode.createdAt && { createdAt: { $gte: discountCode.createdAt } }),
+});
+
+export const countUses = (discountCode) =>
+  Order.countDocuments(usedByQuery(discountCode));
 
 // ------------------------- Wrong-code guard ----------------------------
 
@@ -36,7 +56,9 @@ const refuse = (message, description, status = 400) => ({
   error: { status, message, description },
 });
 
-// Is `rawCode` an active code, and what does it take off this checkout?
+const money = (n) => `$${(Math.round(n * 100) / 100).toFixed(2)}`;
+
+// Is `rawCode` usable on this checkout, and what does it take off?
 // Returns { discountCode, amount, summary } or { error }.
 // `itemsSubtotal` is this checkout's items before shipping, insurance and tax.
 export const checkDiscountCode = async ({ rawCode, userId, itemsSubtotal }) => {
@@ -58,6 +80,21 @@ export const checkDiscountCode = async ({ rawCode, userId, itemsSubtotal }) => {
       "Code not found",
       `"${code || String(rawCode ?? "").trim()}" isn't a discount code we know. Check the spelling and try again.`,
     );
+  }
+
+  if (discountCode.endsAt && new Date() > new Date(discountCode.endsAt)) {
+    return refuse("Code has ended", `${code} has ended.`);
+  }
+
+  if (discountCode.minOrder > 0 && itemsSubtotal < discountCode.minOrder) {
+    return refuse(
+      "Order too small for this code",
+      `${code} needs ${money(discountCode.minOrder)} of items or more (before shipping and tax).`,
+    );
+  }
+
+  if (discountCode.maxUses && (await countUses(discountCode)) >= discountCode.maxUses) {
+    return refuse("Code used up", `${code} has been used as many times as allowed.`);
   }
 
   const amount = computeDiscountAmount(discountCode, itemsSubtotal);

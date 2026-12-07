@@ -13,6 +13,10 @@ export const MIN_ITEMS_CHARGE = 0.5;
 
 export const MAX_CODE_LENGTH = 30;
 
+// How an order records a website code (payment.discount.couponName), so these
+// orders can be told apart from Stripe / Square dashboard codes.
+export const WEBSITE_CODE_LABEL = "Discount code";
+
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
 // What the customer typed → the stored form: capitals, letters, digits and

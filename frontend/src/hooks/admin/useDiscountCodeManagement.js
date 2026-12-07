@@ -17,15 +17,33 @@ const initialFormData = {
   code: "",
   kind: DISCOUNT_KINDS.PERCENT,
   value: "",
+  minOrder: "",
+  maxUses: "",
+  endsAt: "",
   isActive: true,
 };
 
 const columns = [
   { key: "code", label: "Code" },
   { key: "discount", label: "Discount" },
+  { key: "endsAt", label: "Ends" },
+  { key: "uses", label: "Used" },
   { key: "isActive", label: "Status" },
   { key: "actions", label: "Actions" },
 ];
+
+// Saved date → the date box's "YYYY-MM-DD" (in this computer's time zone).
+const toDateInput = (value) => {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+// The code works until the end of the chosen day, in this computer's time zone.
+const endOfDay = (value) =>
+  value ? new Date(`${value}T23:59:59`).toISOString() : null;
 
 const moneyText = (value) => String(value ?? "").replace(/[^0-9.]/g, "");
 
@@ -68,6 +86,9 @@ const useDiscountCodeManagement = () => {
       code: item.code || "",
       kind: item.kind || DISCOUNT_KINDS.PERCENT,
       value: item.value != null ? String(item.value) : "",
+      minOrder: item.minOrder ? String(item.minOrder) : "",
+      maxUses: item.maxUses ? String(item.maxUses) : "",
+      endsAt: toDateInput(item.endsAt),
       isActive: item.isActive !== false,
     });
   };
@@ -90,6 +111,9 @@ const useDiscountCodeManagement = () => {
       code,
       kind: f.kind,
       value: Number(f.value),
+      minOrder: f.minOrder === "" ? 0 : Number(f.minOrder),
+      maxUses: f.maxUses === "" ? null : Number(f.maxUses),
+      endsAt: endOfDay(f.endsAt),
       isActive: f.isActive,
     });
   };
@@ -99,7 +123,7 @@ const useDiscountCodeManagement = () => {
     crud.setFormData((prev) => ({
       ...prev,
       [name]:
-        name === "value"
+        name === "value" || name === "minOrder"
           ? moneyText(value)
           : name === "code"
             ? value.toUpperCase()

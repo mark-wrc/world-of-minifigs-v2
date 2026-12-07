@@ -23,7 +23,7 @@ const DiscountCodeBox = ({
 }) => {
   const dispatch = useDispatch();
   const { isAuthenticated } = useSelector((state) => state.auth);
-  const { discount, amount } = useAppliedDiscount(itemsSubtotal);
+  const { discount, amount, belowMinimum } = useAppliedDiscount(itemsSubtotal);
   const [text, setText] = useState("");
   const [problem, setProblem] = useState(null);
   const [checkCode, { isLoading }] = useCheckDiscountCodeMutation();
@@ -36,7 +36,14 @@ const DiscountCodeBox = ({
     try {
       const res = await checkCode({ code, itemsSubtotal }).unwrap();
       const d = res.discount;
-      dispatch(setDiscount({ code: d.code, kind: d.kind, value: d.value }));
+      dispatch(
+        setDiscount({
+          code: d.code,
+          kind: d.kind,
+          value: d.value,
+          minOrder: d.minOrder || 0,
+        }),
+      );
       setText("");
     } catch (err) {
       setProblem(
@@ -67,9 +74,15 @@ const DiscountCodeBox = ({
                 ({describeDiscount(discount)})
               </span>
             </p>
-            <p className="text-xs font-medium text-success dark:text-accent">
-              You save {formatCurrency(amount)} on this order.
-            </p>
+            {belowMinimum ? (
+              <p className="text-xs font-medium text-destructive">
+                Needs {formatCurrency(discount.minOrder)} of items or more.
+              </p>
+            ) : (
+              <p className="text-xs font-medium text-success dark:text-accent">
+                You save {formatCurrency(amount)} on this order.
+              </p>
+            )}
           </div>
           <Button
             type="button"
