@@ -9,6 +9,7 @@ import {
 import sendEmail from "../../utils/sendEmail.js";
 import { getAdminNewOrderTemplate } from "../../utils/Email/orderEmails.js";
 import { getShippingCountry } from "../../../shared/shippingData.js";
+import { WEBSITE_CODE_LABEL } from "../../../shared/discountCodes.js";
 import { consolidateWithOrder } from "../shipmentService.js";
 
 // ------------------------- Draft Management (Scalability) -------------------------
@@ -101,6 +102,24 @@ export async function createOrderRecord(
     shippingAddress?.country,
   );
 
+  // A website discount code (Admin > Discount Codes) is recorded as the draft
+  // saved it, in the same fields Stripe / Square codes fill. The amount is what
+  // the gateway actually took off.
+  const applied = fulfillment?.discount;
+  const recordedDiscount = applied
+    ? {
+        ...(discount || {}),
+        amount: discount?.amount ?? applied.amount,
+        couponName: WEBSITE_CODE_LABEL,
+        promotionCode: applied.code,
+        percentOff: applied.kind === "percent" ? applied.value : undefined,
+        amountOff:
+          applied.kind === "amount"
+            ? (discount?.amount ?? applied.amount)
+            : undefined,
+      }
+    : discount;
+
   // 2. Construct Order Data
   const orderData = {
     userId,
@@ -122,7 +141,7 @@ export async function createOrderRecord(
       receiptNumber: payment.receiptNumber,
       receiptUrl: payment.receiptUrl || undefined,
       ...payment.legacyPaymentFields,
-      ...(discount && { discount }),
+      ...(recordedDiscount && { discount: recordedDiscount }),
       ...(shippingCountryMismatch && { shippingCountryMismatch }),
     },
     status:
