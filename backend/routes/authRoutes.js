@@ -39,6 +39,8 @@ import {
   cancelOrder,
 } from "../controllers/orderController.js";
 
+import { getMyInvites } from "../controllers/salesmanController.js";
+
 const router = express.Router();
 
 // Authentication & Public routes
@@ -54,6 +56,7 @@ router.post("/contact", sendContactMessage);
 
 // Private Account/User routes (Authenticated)
 router.get("/me", authenticate, getCurrentUser);
+router.get("/salesman/me", authenticate, getMyInvites);
 router.put("/change-password", authenticate, changePassword);
 
 // Cart routes

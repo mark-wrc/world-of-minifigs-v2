@@ -18,7 +18,6 @@ import Settings from "@/pages/Settings";
 import { useLogout, getInitials } from "@/hooks/useLogin";
 import { useBanner } from "@/hooks/useBanner";
 import { useCart } from "@/hooks/useCart";
-import { toast } from "sonner";
 import { setInviteRef } from "@/utils/inviteRef";
 
 // A salesman's invite link (/?ref=CODE): remember the code for sign-up.
@@ -89,7 +88,7 @@ const Header = () => {
     if (item.id === "dashboard" && user?.role !== "admin") {
       return false;
     }
-    // Copy Invite Link: active salesmen only
+    // My Invites: active salesmen only
     if (item.id === "invite-link" && !user?.salesmanCode) {
       return false;
     }
@@ -108,17 +107,6 @@ const Header = () => {
     }
     return true;
   });
-
-  // "Copy Invite Link" (salesmen): copy the link, no page.
-  const handleCopyInviteLink = async () => {
-    const link = `${window.location.origin}/?ref=${encodeURIComponent(user?.salesmanCode || "")}`;
-    try {
-      await navigator.clipboard.writeText(link);
-      toast.success("Invite link copied", { description: link });
-    } catch {
-      toast.error("Couldn't copy the link", { description: link });
-    }
-  };
 
   // Get user initials
   const userInitials = getInitials(user);
@@ -260,7 +248,6 @@ const Header = () => {
               handleLogout={handleLogout}
               isLoggingOut={isLoggingOut}
               onSettingsClick={() => setSettingsOpen(true)}
-              onCopyInviteLink={handleCopyInviteLink}
             />
           ) : (
             <Button
@@ -300,7 +287,6 @@ const Header = () => {
               handleLogout={handleLogout}
               isLoggingOut={isLoggingOut}
               isActive={isActive}
-              onCopyInviteLink={handleCopyInviteLink}
             />
           </Sheet>
         </div>

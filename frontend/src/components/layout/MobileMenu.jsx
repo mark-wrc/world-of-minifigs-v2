@@ -21,7 +21,6 @@ const MobileMenu = ({
   handleLogout,
   isLoggingOut,
   isActive,
-  onCopyInviteLink,
 }) => {
   return (
     <SheetContent className="flex h-full flex-col p-5">
@@ -75,20 +74,7 @@ const MobileMenu = ({
         {isAuthenticated && (
           <>
             <div className="border-t pt-4 mt-2">
-              {filteredUserMenuItems.map((item) =>
-                item.id === "invite-link" ? (
-                  // Copies the salesman's link; no page.
-                  <SheetClose asChild key={item.id}>
-                    <button
-                      type="button"
-                      onClick={onCopyInviteLink}
-                      className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-foreground hover:bg-muted-foreground/10 transition-colors cursor-pointer"
-                    >
-                      <item.icon size={20} />
-                      {item.label}
-                    </button>
-                  </SheetClose>
-                ) : (
+              {filteredUserMenuItems.map((item) => (
                 <SheetClose asChild key={item.id}>
                   <NavLink
                     to={item.path}
@@ -102,8 +88,7 @@ const MobileMenu = ({
                     {item.label}
                   </NavLink>
                 </SheetClose>
-                ),
-              )}
+              ))}
             </div>
           </>
         )}

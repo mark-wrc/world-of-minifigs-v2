@@ -15,6 +15,7 @@ import CheckoutSuccess from "@/pages/CheckoutSuccess";
 import NotFound from "@/components/layout/NotFound";
 import Profile from "@/pages/Profile";
 import Purchase from "@/pages/Purchase";
+import InviteLink from "@/pages/InviteLink";
 import ShipmentSuccess from "@/pages/ShipmentSuccess";
 import AdminPanel from "@/pages/AdminPanel";
 import Dashboard from "@/pages/admin/Dashboard";
@@ -101,6 +102,7 @@ export const privateRoutes = [
   // Pay Now, Ship Later — return page of the shipping-only checkout.
   { path: "/shipment/success", element: ShipmentSuccess },
   { path: "/profile", element: Profile },
+  { path: "/invite-link", element: InviteLink },
   {
     path: "/dealers",
     element: Dealer,

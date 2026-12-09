@@ -27,7 +27,7 @@ import { findActiveSalesman } from "./salesmanController.js";
 
 const MIN_RESPONSE_TIME_MS = 3000; // minimum response time
 
-// An active salesman's invite code (for "Copy Invite Link"), otherwise null.
+// An active salesman's invite code (shows "My Invites" in the menu), otherwise null.
 const salesmanCodeOf = (user) =>
   (user?.salesman?.active && user.salesman.code) || null;
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

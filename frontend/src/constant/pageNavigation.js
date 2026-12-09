@@ -75,10 +75,11 @@ const NAV_LINKS = {
   //   path: "/profile",
   //   icon: UserRound,
   // },
-  // Active salesmen only (see Header). No page: clicking it copies the link.
+  // Active salesmen only (see Header).
   inviteLink: {
     id: "invite-link",
-    label: "Copy Invite Link",
+    label: "My Invites",
+    path: "/invite-link",
     icon: Link2,
   },
   settings: {

@@ -403,6 +403,40 @@ export const getSalesmanInvitees = async (req, res) => {
   }
 };
 
+//------------------------------------------------ Salesman: my invites ------------------------------------------
+// GET /api/v1/auth/salesman/me
+// The signed-in salesman's own link code, counts and invitees. Only names,
+// sign-up dates and verified/pending: no emails or spending.
+export const getMyInvites = async (req, res) => {
+  try {
+    const me = req.user;
+    if (!me?.salesman?.active || !me.salesman.code) {
+      return bad(res, "Not a salesman", "Invite links are for World of Minifigs salesmen.", 403);
+    }
+    const invitees = await User.find({ invitedBy: me._id })
+      .select("firstName lastName username isVerified invitedAt createdAt")
+      .sort({ invitedAt: -1, createdAt: -1 })
+      .lean();
+    const list = invitees.map((u) => ({
+      _id: u._id,
+      name: fullName(u) || u.username,
+      isVerified: Boolean(u.isVerified),
+      invitedAt: u.invitedAt || u.createdAt,
+    }));
+    const verified = list.filter((u) => u.isVerified).length;
+
+    return res.status(200).json({
+      success: true,
+      code: me.salesman.code,
+      verifiedInvites: verified,
+      pendingInvites: list.length - verified,
+      invitees: list,
+    });
+  } catch (error) {
+    return serverError(res, "load your invites", error);
+  }
+};
+
 //------------------------------------------------ Admin: change who invited a user ------------------------------------------
 // PUT /api/v1/admin/users/:id/invited-by   { salesmanId }   (null clears it)
 export const setUserInvitedBy = async (req, res) => {

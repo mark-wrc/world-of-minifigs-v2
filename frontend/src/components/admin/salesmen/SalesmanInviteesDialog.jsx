@@ -1,6 +1,5 @@
 import React from "react";
-import { Download } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Check, Clock, Download, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ViewAdminDialog from "@/components/table/ViewAdminDialog";
 import { useGetSalesmanInviteesQuery } from "@/redux/api/adminApi";
@@ -9,7 +8,12 @@ import { downloadCsv } from "@/components/admin/salesmen/salesmanCsv";
 
 // The people a salesman invited: who verified, and what each one spent
 // (in the date range chosen on the Salesmen page).
-const SalesmanInviteesDialog = ({ salesman, dates, rangeLabel, onOpenChange }) => {
+const SalesmanInviteesDialog = ({
+  salesman,
+  dates,
+  rangeLabel,
+  onOpenChange,
+}) => {
   const open = Boolean(salesman);
   const { data, isFetching } = useGetSalesmanInviteesQuery(
     { id: salesman?._id, ...dates },
@@ -51,7 +55,7 @@ const SalesmanInviteesDialog = ({ salesman, dates, rangeLabel, onOpenChange }) =
         <div className="grid grid-cols-3 gap-2 text-xs">
           <div className="rounded-md border p-3">
             <p className="text-muted-foreground">Verified invites</p>
-            <p className="font-bold text-lg">{verified}</p>
+            <p className="font-bold text-lg text-success">{verified}</p>
           </div>
           <div className="rounded-md border p-3">
             <p className="text-muted-foreground">Pending</p>
@@ -68,7 +72,9 @@ const SalesmanInviteesDialog = ({ salesman, dates, rangeLabel, onOpenChange }) =
         <div className="rounded-lg border divide-y max-h-[55vh] overflow-y-auto text-xs">
           {isFetching && <p className="p-3 text-muted-foreground">Loading…</p>}
           {!isFetching && !invitees.length && (
-            <p className="p-3 text-muted-foreground">No one has signed up yet.</p>
+            <p className="p-3 text-muted-foreground">
+              No one has signed up yet.
+            </p>
           )}
           {!isFetching &&
             invitees.map((i) => (
@@ -76,25 +82,41 @@ const SalesmanInviteesDialog = ({ salesman, dates, rangeLabel, onOpenChange }) =
                 key={i._id}
                 className="grid grid-cols-[1fr_auto] items-center gap-3 p-3"
               >
-                <div className="min-w-0 space-y-1">
-                  <p className="font-semibold truncate">
-                    {i.name}{" "}
-                    <span className="font-normal capitalize text-muted-foreground">
-                      · {i.role}
-                    </span>
-                  </p>
-                  <p className="text-muted-foreground truncate">
-                    {i.email} · signed up {formatDateShort(i.invitedAt)}
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="size-9 shrink-0 rounded-full border bg-background grid place-items-center">
+                    <UserRound className="size-4 text-foreground/60" />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <p className="font-semibold truncate">
+                        {i.name}{" "}
+                        <span className="font-normal capitalize text-muted-foreground">
+                          · {i.role}
+                        </span>
+                      </p>
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                          i.isVerified
+                            ? "bg-success/15 text-success"
+                            : "bg-amber-400/20 text-amber-700 dark:text-amber-400"
+                        }`}
+                      >
+                        {i.isVerified ? (
+                          <Check className="size-3" />
+                        ) : (
+                          <Clock className="size-3" />
+                        )}
+                        {i.isVerified ? "Verified" : "Pending"}
+                      </span>
+                    </div>
+                    <p className="text-muted-foreground truncate">
+                      {i.email} · signed up {formatDateShort(i.invitedAt)}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <Badge variant={i.isVerified ? "default" : "secondary"}>
-                    {i.isVerified ? "Verified" : "Pending"}
-                  </Badge>
-                  <span className="font-bold w-20 text-right">
-                    {formatCurrency(i.spent)}
-                  </span>
-                </div>
+                <span className="shrink-0 font-bold w-20 text-right text-success">
+                  {formatCurrency(i.spent)}
+                </span>
               </div>
             ))}
         </div>

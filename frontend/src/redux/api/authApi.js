@@ -97,6 +97,11 @@ export const authApi = createApi({
       providesTags: ["User"],
     }),
 
+    // Salesman's own invite link, counts and invitees ("My Invites")
+    getMyInvites: builder.query({
+      query: () => ({ url: "/salesman/me", method: "GET" }),
+    }),
+
     // ==================== Change Password (Authenticated) ====================
     changePassword: builder.mutation({
       query: (data) => ({
@@ -315,6 +320,7 @@ export const {
   useResetPasswordMutation,
 
   useGetCurrentUserQuery,
+  useGetMyInvitesQuery,
 
   useGetCartQuery,
   useAddToCartMutation,
