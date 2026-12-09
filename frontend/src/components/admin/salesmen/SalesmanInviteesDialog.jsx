@@ -54,12 +54,12 @@ const SalesmanInviteesDialog = ({
       <div className="space-y-4">
         <div className="grid grid-cols-3 gap-2 text-xs">
           <div className="rounded-md border p-3">
-            <p className="text-muted-foreground">Verified invites</p>
-            <p className="font-bold text-lg text-success">{verified}</p>
+            <p className="text-muted-foreground">Pending invites</p>
+            <p className="font-bold text-lg">{invitees.length - verified}</p>
           </div>
           <div className="rounded-md border p-3">
-            <p className="text-muted-foreground">Pending</p>
-            <p className="font-bold text-lg">{invitees.length - verified}</p>
+            <p className="text-muted-foreground">Verified invites</p>
+            <p className="font-bold text-lg text-success">{verified}</p>
           </div>
           <div className="rounded-md border p-3">
             <p className="text-muted-foreground">Sales ({rangeLabel})</p>
