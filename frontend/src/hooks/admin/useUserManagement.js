@@ -4,6 +4,8 @@ import {
   useGetUsersQuery,
   useUpdateUserRoleMutation,
   useUpdateUserTaxExemptMutation,
+  useGetSalesmenQuery,
+  useSetUserInvitedByMutation,
 } from "@/redux/api/adminApi";
 import {
   extractPaginatedData,
@@ -19,6 +21,7 @@ const columns = [
   { key: "email", label: "Email" },
   { key: "contactNumber", label: "Contact No." },
   { key: "role", label: "Role" },
+  { key: "invitedBy", label: "Invited By" },
   { key: "taxExempt", label: "Tax Exempt" },
   { key: "verified", label: "Verified" },
   { key: "createdAt", label: "Joined Date" },
@@ -32,6 +35,22 @@ const useUserManagement = () => {
     useUpdateUserRoleMutation();
   const [updateUserTaxExempt, { isLoading: isUpdatingTaxExempt }] =
     useUpdateUserTaxExemptMutation();
+  const [setUserInvitedBy, { isLoading: isUpdatingInvitedBy }] =
+    useSetUserInvitedByMutation();
+
+  // Salesmen for the "Invited By" column (switched-off ones too, so an
+  // existing link still shows its name).
+  const { data: salesmenData } = useGetSalesmenQuery({});
+  const salesmen = salesmenData?.salesmen || [];
+  const invitedByOptions = (user) => [
+    { value: "none", label: "None" },
+    ...salesmen
+      .filter((s) => s._id !== user._id)
+      .map((s) => ({
+        value: s._id,
+        label: s.active ? s.name : `${s.name} (off)`,
+      })),
+  ];
 
   // ------------------------------- Core CRUD ------------------------------------
   const crud = useAdminCrud({
@@ -119,6 +138,18 @@ const useUserManagement = () => {
     }
   };
 
+  const handleSetInvitedBy = async (userId, value) => {
+    try {
+      const response = await setUserInvitedBy({
+        id: userId,
+        salesmanId: value === "none" ? null : value,
+      }).unwrap();
+      handleApiSuccess(response, "Invited by updated");
+    } catch (error) {
+      handleApiError(error, "Failed to update invited by");
+    }
+  };
+
   // ------------------------------- Return ------------------------------------
   return {
     ...crud,
@@ -129,6 +160,9 @@ const useUserManagement = () => {
     isLoadingUsers,
     isUpdatingRole,
     isUpdatingTaxExempt,
+    isUpdatingInvitedBy,
+    invitedByOptions,
+    handleSetInvitedBy,
     currentUser,
     handleUpdateRole,
     handleToggleTaxExempt,

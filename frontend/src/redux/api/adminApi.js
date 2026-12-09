@@ -54,6 +54,7 @@ export const adminApi = createApi({
   reducerPath: "adminApi",
   baseQuery: baseQueryWithAuth,
   tagTypes: [
+    "Salesman",
     "Color",
     "Category",
     "SubCategory",
@@ -770,6 +771,65 @@ export const adminApi = createApi({
       invalidatesTags: ["User"],
     }),
 
+    // ==================== Salesmen ====================
+    // Every salesman with invites and sales (optional from/to dates)
+    getSalesmen: builder.query({
+      query: ({ from, to } = {}) => ({
+        url: "/users/salesmen",
+        method: "GET",
+        params: { from: from || undefined, to: to || undefined },
+      }),
+      providesTags: ["Salesman"],
+    }),
+
+    // Verified accounts that can be made salesmen (Add picker)
+    getSalesmanCandidates: builder.query({
+      query: (search = "") => ({
+        url: "/users/salesmen/candidates",
+        method: "GET",
+        params: { search: search || undefined },
+      }),
+      providesTags: ["Salesman"],
+    }),
+
+    addSalesman: builder.mutation({
+      query: (body) => ({
+        url: "/users/salesmen",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Salesman", "User"],
+    }),
+
+    // { id, code?, notes?, active? }
+    updateSalesman: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/users/salesmen/${id}`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["Salesman", "User"],
+    }),
+
+    getSalesmanInvitees: builder.query({
+      query: ({ id, from, to }) => ({
+        url: `/users/salesmen/${id}/invitees`,
+        method: "GET",
+        params: { from: from || undefined, to: to || undefined },
+      }),
+      providesTags: ["Salesman"],
+    }),
+
+    // Change or clear (salesmanId: null) who invited a user
+    setUserInvitedBy: builder.mutation({
+      query: ({ id, salesmanId }) => ({
+        url: `/users/${id}/invited-by`,
+        method: "PUT",
+        body: { salesmanId },
+      }),
+      invalidatesTags: ["User", "Salesman"],
+    }),
+
     // ==================== General Inventory Management ====================
     getGeneralInventory: builder.query({
       query: (params = {}) => ({
@@ -884,6 +944,12 @@ export const adminApi = createApi({
 });
 
 export const {
+  useGetSalesmenQuery,
+  useGetSalesmanCandidatesQuery,
+  useAddSalesmanMutation,
+  useUpdateSalesmanMutation,
+  useGetSalesmanInviteesQuery,
+  useSetUserInvitedByMutation,
   useGetBannersQuery,
   useCreateBannerMutation,
   useUpdateBannerMutation,

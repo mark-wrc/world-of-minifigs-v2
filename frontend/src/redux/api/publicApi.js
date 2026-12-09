@@ -40,6 +40,7 @@ export const publicApi = createApi({
   baseQuery,
   tagTypes: [
     "Product",
+    "Salesman",
     "Category",
     "Collection",
     "Color",
@@ -111,6 +112,15 @@ export const publicApi = createApi({
       providesTags: ["SkillLevel"],
     }),
 
+    // Active salesmen for the sign-up "Who invited you?" list
+    getPublicSalesmen: builder.query({
+      query: () => ({
+        url: "/salesmen",
+        method: "GET",
+      }),
+      providesTags: ["Salesman"],
+    }),
+
     getPublicBanners: builder.query({
       query: () => ({
         url: "/banners",
@@ -159,6 +169,7 @@ export const {
   useGetPublicColorsQuery,
   useGetPublicSkillLevelsQuery,
   useGetPublicBannersQuery,
+  useGetPublicSalesmenQuery,
 
   useGetRewardBundlesQuery,
   useGetRewardAddonsQuery,

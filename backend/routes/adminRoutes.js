@@ -1,4 +1,12 @@
 import express from "express";
+import {
+  getSalesmen,
+  getSalesmanCandidates,
+  addSalesman,
+  updateSalesman,
+  getSalesmanInvitees,
+  setUserInvitedBy,
+} from "../controllers/salesmanController.js";
 import { authorizeAdmin } from "../middlewares/auth.middleware.js";
 import { authenticateAdminOrIntegration } from "../middlewares/integration.middleware.js";
 import {
@@ -235,6 +243,13 @@ router.post("/orders/:id/refunds/:refundId/restock", restockOrderRefund);
 
 // User Management routes
 router.get("/users", getAllUsers);
+// Salesmen (under /users, so the Odoo key can't reach them either)
+router.get("/users/salesmen", getSalesmen);
+router.get("/users/salesmen/candidates", getSalesmanCandidates);
+router.post("/users/salesmen", addSalesman);
+router.put("/users/salesmen/:id", updateSalesman);
+router.get("/users/salesmen/:id/invitees", getSalesmanInvitees);
+router.put("/users/:id/invited-by", setUserInvitedBy);
 router.put("/users/:id/role", updateUserRole);
 router.put("/users/:id/tax-exempt", updateUserTaxExempt);
 

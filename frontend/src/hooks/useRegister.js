@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useRegisterMutation } from "@/redux/api/authApi";
+import { useGetPublicSalesmenQuery } from "@/redux/api/publicApi";
+import { getInviteRef, clearInviteRef } from "@/utils/inviteRef";
 import { passwordRequirementsConfig } from "@/constant/passwordRequirements";
 import { handleApiError } from "@/utils/apiHelpers";
 import {
@@ -25,7 +27,31 @@ export const useRegister = (onSuccess) => {
     agreeToTerms: false,
     applyAsDealer: false,
     applyAsWholesaler: false,
+    invitedBy: "",
   });
+
+  // "Who invited you?" (optional). An invite link (?ref=CODE) picks the
+  // salesman and locks the choice; "Remove" forgets the link and unlocks it.
+  const { data: salesmenData } = useGetPublicSalesmenQuery();
+  const salesmen = salesmenData?.salesmen || [];
+  const [inviteCode, setInviteCode] = useState(getInviteRef);
+  const invitedFromLink = inviteCode
+    ? salesmen.find((s) => s.code === inviteCode)
+    : null;
+
+  // The salesman this sign-up will be linked to: the invite link's, if any.
+  const invitedBy = invitedFromLink?._id || formData.invitedBy;
+
+  const handleInvitedByChange = (value) => {
+    if (invitedFromLink) return; // locked by the invite link
+    setFormData((prev) => ({ ...prev, invitedBy: value === "none" ? "" : value }));
+  };
+
+  const handleRemoveInvite = () => {
+    clearInviteRef();
+    setInviteCode("");
+    setFormData((prev) => ({ ...prev, invitedBy: "" }));
+  };
 
   const [showPasswordRequirements, setShowPasswordRequirements] =
     useState(false);
@@ -186,9 +212,13 @@ export const useRegister = (onSuccess) => {
         password: formData.password.trim(),
         applyAsDealer: formData.applyAsDealer,
         applyAsWholesaler: formData.applyAsWholesaler,
+        invitedBy: invitedBy || undefined,
       };
 
       const response = await register(userData).unwrap();
+      // Signed up: the invite link has done its job.
+      clearInviteRef();
+      setInviteCode("");
 
       if (response?.emailSent === false) {
         toast.warning(response?.message || "Account created", {
@@ -230,6 +260,11 @@ export const useRegister = (onSuccess) => {
   return {
     formData,
     isLoading,
+    salesmen,
+    invitedBy,
+    invitedFromLink,
+    handleInvitedByChange,
+    handleRemoveInvite,
     showPasswordRequirements,
     passwordRequirements,
     passwordRequirementsConfig,

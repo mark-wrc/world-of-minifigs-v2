@@ -35,6 +35,7 @@ import SkillLevelManagement from "@/pages/admin/SkillLevelManagement";
 import DesignerManagement from "@/pages/admin/DesignerManagement";
 import OrderManagement from "@/pages/admin/OrderManagement";
 import UserManagement from "@/pages/admin/UserManagement";
+import SalesmanManagement from "@/pages/admin/SalesmanManagement";
 import GeneralInventoryManagement from "@/pages/admin/GeneralInventoryManagement";
 import FlashSaleManagement from "@/pages/admin/FlashSaleManagement";
 
@@ -192,6 +193,10 @@ export const adminRoutes = [
       {
         path: "users",
         element: UserManagement,
+      },
+      {
+        path: "salesmen",
+        element: SalesmanManagement,
       },
       {
         path: "general-inventory",

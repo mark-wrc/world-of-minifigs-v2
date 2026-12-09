@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 // Dark mode is disabled for now — the app is light-themed only.
 // import { Search, ShoppingCart, Sun, Moon, Menu } from "lucide-react";
@@ -18,15 +18,53 @@ import Settings from "@/pages/Settings";
 import { useLogout, getInitials } from "@/hooks/useLogin";
 import { useBanner } from "@/hooks/useBanner";
 import { useCart } from "@/hooks/useCart";
+import { toast } from "sonner";
+import { setInviteRef } from "@/utils/inviteRef";
+
+// A salesman's invite link (/?ref=CODE): remember the code for sign-up.
+// Runs before the sign-up form reads it. Ignored for people already signed in.
+const readInviteLink = (isAuthenticated) => {
+  try {
+    const code = new URLSearchParams(window.location.search).get("ref") || "";
+    if (code && !isAuthenticated) setInviteRef(code);
+    return code;
+  } catch {
+    return "";
+  }
+};
 
 const Header = () => {
   // const { darkMode, toggleDarkMode } = useThemeToggle();
-  const [authOpen, setAuthOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { user, isAuthenticated } = useSelector((state) => state.auth);
   const location = useLocation();
+  const navigate = useNavigate();
+
+  // Opening an invite link shows the sign-up form straight away.
+  const [inviteCode] = useState(() => readInviteLink(isAuthenticated));
+  const [authOpen, setAuthOpen] = useState(
+    () => Boolean(inviteCode) && !isAuthenticated,
+  );
+  const [authTab, setAuthTab] = useState(inviteCode ? "register" : "login");
+  const handleAuthOpenChange = (open) => {
+    setAuthOpen(open);
+    if (!open) setAuthTab("login");
+  };
+
+  // Take ?ref= off the address once it's remembered.
+  useEffect(() => {
+    if (!inviteCode) return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("ref")) return;
+    params.delete("ref");
+    const search = params.toString();
+    navigate(
+      { pathname: window.location.pathname, search: search ? `?${search}` : "" },
+      { replace: true },
+    );
+  }, [inviteCode, navigate]);
   const { handleLogout, isLoggingOut } = useLogout();
   const [isScrolled, setIsScrolled] = useState(false);
   const { hasBanners } = useBanner();
@@ -51,6 +89,10 @@ const Header = () => {
     if (item.id === "dashboard" && user?.role !== "admin") {
       return false;
     }
+    // Copy Invite Link: active salesmen only
+    if (item.id === "invite-link" && !user?.salesmanCode) {
+      return false;
+    }
     return true;
   });
 
@@ -66,6 +108,17 @@ const Header = () => {
     }
     return true;
   });
+
+  // "Copy Invite Link" (salesmen): copy the link, no page.
+  const handleCopyInviteLink = async () => {
+    const link = `${window.location.origin}/?ref=${encodeURIComponent(user?.salesmanCode || "")}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      toast.success("Invite link copied", { description: link });
+    } catch {
+      toast.error("Couldn't copy the link", { description: link });
+    }
+  };
 
   // Get user initials
   const userInitials = getInitials(user);
@@ -96,7 +149,11 @@ const Header = () => {
 
   return (
     <>
-      <Auth open={authOpen} onOpenChange={setAuthOpen} />
+      <Auth
+        open={authOpen}
+        onOpenChange={handleAuthOpenChange}
+        defaultTab={authTab}
+      />
       <Settings open={settingsOpen} onOpenChange={setSettingsOpen} />
       <header
         className={`${headerBaseClasses} ${isTransparent ? headerTransparentClasses : headerSolidClasses}`}
@@ -203,6 +260,7 @@ const Header = () => {
               handleLogout={handleLogout}
               isLoggingOut={isLoggingOut}
               onSettingsClick={() => setSettingsOpen(true)}
+              onCopyInviteLink={handleCopyInviteLink}
             />
           ) : (
             <Button
@@ -242,6 +300,7 @@ const Header = () => {
               handleLogout={handleLogout}
               isLoggingOut={isLoggingOut}
               isActive={isActive}
+              onCopyInviteLink={handleCopyInviteLink}
             />
           </Sheet>
         </div>

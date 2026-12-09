@@ -13,6 +13,7 @@ import {
   Image,
   ChartCandlestick,
   Zap,
+  BadgeDollarSign,
 } from "lucide-react";
 
 export const adminNavigation = [
@@ -153,6 +154,12 @@ export const adminNavigation = [
     label: "Users",
     path: "users",
     icon: Users,
+  },
+  {
+    id: "salesmen",
+    label: "Salesmen",
+    path: "salesmen",
+    icon: BadgeDollarSign,
   },
 ];
 

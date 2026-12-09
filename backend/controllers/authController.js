@@ -23,8 +23,13 @@ import {
 } from "../utils/pagination.js";
 import { validatePassword } from "../utils/commonUtils.js";
 import { setAuthCookies, clearAuthCookies } from "../utils/cookieConfig.js";
+import { findActiveSalesman } from "./salesmanController.js";
 
 const MIN_RESPONSE_TIME_MS = 3000; // minimum response time
+
+// An active salesman's invite code (for "Copy Invite Link"), otherwise null.
+const salesmanCodeOf = (user) =>
+  (user?.salesman?.active && user.salesman.code) || null;
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 //------------------------------------------------ Register User ------------------------------------------
@@ -39,6 +44,7 @@ export const register = async (req, res) => {
       password,
       applyAsDealer,
       applyAsWholesaler,
+      invitedBy,
     } = req.body;
 
     // Validate required fields (basic check before normalization)
@@ -88,6 +94,10 @@ export const register = async (req, res) => {
       });
     }
 
+    // "Who invited you?" (optional). Only a real, active salesman is kept;
+    // anything else is ignored so it never blocks sign-up.
+    const salesman = await findActiveSalesman(invitedBy);
+
     // Hash password
     const hashedPassword = await bcrypt.hash(passwordStr, 10);
 
@@ -114,6 +124,7 @@ export const register = async (req, res) => {
         isVerified: false,
         dealerStatus: applyAsDealer ? "pending" : "none",
         wholesalerStatus: applyAsWholesaler ? "pending" : "none",
+        ...(salesman && { invitedBy: salesman._id, invitedAt: new Date() }),
       });
     } catch (error) {
       // Handle Mongoose validation errors
@@ -428,6 +439,7 @@ export const login = async (req, res) => {
       role: user.role,
       isVerified: user.isVerified,
       profilePicture: user.profilePicture,
+      salesmanCode: salesmanCodeOf(user),
     };
 
     setAuthCookies(
@@ -586,6 +598,7 @@ export const getCurrentUser = async (req, res) => {
       role: req.user.role,
       isVerified: req.user.isVerified,
       profilePicture: req.user.profilePicture,
+      salesmanCode: salesmanCodeOf(req.user),
     };
 
     return res.status(200).json({
@@ -948,6 +961,7 @@ export const getAllUsers = async (req, res) => {
         .select(
           "-password -verificationToken -verificationTokenExpiry -resetPasswordToken -resetPasswordTokenExpiry -refreshToken -refreshTokenExpiry -__v",
         )
+        .populate("invitedBy", "firstName lastName")
         .lean()
     ).map((u) => ({ ...u, isTaxExempt: u.isTaxExempt ?? false }));
 

@@ -11,6 +11,7 @@ import {
   PenTool,
   Facebook,
   Instagram,
+  Link2,
 } from "lucide-react";
 import {
   APP_NAME,
@@ -74,6 +75,12 @@ const NAV_LINKS = {
   //   path: "/profile",
   //   icon: UserRound,
   // },
+  // Active salesmen only (see Header). No page: clicking it copies the link.
+  inviteLink: {
+    id: "invite-link",
+    label: "Copy Invite Link",
+    icon: Link2,
+  },
   settings: {
     id: "settings",
     label: "Settings",
@@ -153,5 +160,6 @@ export const userMenu = [
   NAV_LINKS.dashboard,
   NAV_LINKS.purchase,
   NAV_LINKS.profile,
+  NAV_LINKS.inviteLink,
   NAV_LINKS.settings,
 ].filter(Boolean);

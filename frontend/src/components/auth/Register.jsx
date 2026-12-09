@@ -1,11 +1,18 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Check, X } from "lucide-react";
+import { Check, Lock, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const Register = ({
   onLinkClick,
@@ -21,6 +28,11 @@ const Register = ({
   handlePasswordFocus,
   handlePasswordBlur,
   handleSubmit,
+  salesmen = [],
+  invitedBy,
+  invitedFromLink,
+  handleInvitedByChange,
+  handleRemoveInvite,
 }) => {
   return (
     <form onSubmit={handleSubmit}>
@@ -162,6 +174,48 @@ const Register = ({
           required
         />
       </div>
+
+      {/* Who invited you? (optional). Hidden until there are salesmen. */}
+      {salesmen.length > 0 && (
+        <div className="space-y-2 mt-3 mb-2">
+          <Label htmlFor="reg-invited-by">
+            Who invited you?{" "}
+            <span className="font-normal text-muted-foreground">(optional)</span>
+          </Label>
+          <Select
+            value={invitedBy || "none"}
+            onValueChange={handleInvitedByChange}
+            disabled={Boolean(invitedFromLink)}
+          >
+            <SelectTrigger id="reg-invited-by" className="w-full">
+              <SelectValue placeholder="No one" />
+              {invitedFromLink && (
+                <Lock className="size-3.5 ml-auto text-muted-foreground" />
+              )}
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">No one</SelectItem>
+              {salesmen.map((s) => (
+                <SelectItem key={s._id} value={s._id}>
+                  {s.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {invitedFromLink && (
+            <p className="text-xs text-muted-foreground">
+              From {invitedFromLink.name}'s invite link. Not right?{" "}
+              <button
+                type="button"
+                onClick={handleRemoveInvite}
+                className="underline font-medium text-foreground cursor-pointer"
+              >
+                Remove
+              </button>
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Apply as Dealer */}
       <div className="flex items-start gap-2 text-sm my-5 p-3 rounded-md border border-dashed">

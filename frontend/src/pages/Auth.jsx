@@ -49,6 +49,11 @@ const Auth = ({ open, onOpenChange, defaultTab = "login" }) => {
     handlePasswordFocus,
     handlePasswordBlur,
     handleSubmit: handleRegisterSubmit,
+    salesmen,
+    invitedBy,
+    invitedFromLink,
+    handleInvitedByChange,
+    handleRemoveInvite,
   } = useRegister(() => onOpenChange(false));
 
   const {
@@ -123,6 +128,11 @@ const Auth = ({ open, onOpenChange, defaultTab = "login" }) => {
                 handlePasswordFocus={handlePasswordFocus}
                 handlePasswordBlur={handlePasswordBlur}
                 handleSubmit={handleRegisterSubmit}
+                salesmen={salesmen}
+                invitedBy={invitedBy}
+                invitedFromLink={invitedFromLink}
+                handleInvitedByChange={handleInvitedByChange}
+                handleRemoveInvite={handleRemoveInvite}
               />
             </TabsContent>
           </Tabs>

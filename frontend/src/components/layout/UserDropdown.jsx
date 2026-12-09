@@ -18,6 +18,7 @@ const UserDropdown = ({
   handleLogout,
   isLoggingOut,
   onSettingsClick,
+  onCopyInviteLink,
 }) => {
 
   return (
@@ -41,8 +42,13 @@ const UserDropdown = ({
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {filteredUserMenuItems.map((item) =>
-          item.id === "settings" ? (
-            <DropdownMenuItem key={item.id} onClick={onSettingsClick}>
+          item.id === "settings" || item.id === "invite-link" ? (
+            <DropdownMenuItem
+              key={item.id}
+              onClick={
+                item.id === "settings" ? onSettingsClick : onCopyInviteLink
+              }
+            >
               <item.icon className="mr-2 size-4" />
               <span>{item.label}</span>
             </DropdownMenuItem>

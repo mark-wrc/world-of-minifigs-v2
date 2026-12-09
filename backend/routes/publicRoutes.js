@@ -10,6 +10,7 @@ import {
 } from "../controllers/productController.js";
 import { globalSearch } from "../controllers/searchController.js";
 import { getPublicBanners } from "../controllers/bannerController.js";
+import { getPublicSalesmen } from "../controllers/salesmanController.js";
 import {
   getRewardBundlesForUser,
   getRewardAddonsForUser,
@@ -23,6 +24,8 @@ router.get("/filters/collections", getPublicCollections);
 router.get("/filters/colors", getPublicColors);
 router.get("/filters/skill-levels", getPublicSkillLevels);
 router.get("/banners", getPublicBanners);
+// Sign-up "Who invited you?" list (before "/:id", which is a product)
+router.get("/salesmen", getPublicSalesmen);
 
 // Global search route
 router.get("/search", globalSearch);
