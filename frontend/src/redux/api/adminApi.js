@@ -820,15 +820,6 @@ export const adminApi = createApi({
       providesTags: ["Salesman"],
     }),
 
-    // Change or clear (salesmanId: null) who invited a user
-    setUserInvitedBy: builder.mutation({
-      query: ({ id, salesmanId }) => ({
-        url: `/users/${id}/invited-by`,
-        method: "PUT",
-        body: { salesmanId },
-      }),
-      invalidatesTags: ["User", "Salesman"],
-    }),
 
     // ==================== General Inventory Management ====================
     getGeneralInventory: builder.query({
@@ -949,7 +940,6 @@ export const {
   useAddSalesmanMutation,
   useUpdateSalesmanMutation,
   useGetSalesmanInviteesQuery,
-  useSetUserInvitedByMutation,
   useGetBannersQuery,
   useCreateBannerMutation,
   useUpdateBannerMutation,

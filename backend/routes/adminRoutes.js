@@ -5,7 +5,6 @@ import {
   addSalesman,
   updateSalesman,
   getSalesmanInvitees,
-  setUserInvitedBy,
 } from "../controllers/salesmanController.js";
 import { authorizeAdmin } from "../middlewares/auth.middleware.js";
 import { authenticateAdminOrIntegration } from "../middlewares/integration.middleware.js";
@@ -249,7 +248,6 @@ router.get("/users/salesmen/candidates", getSalesmanCandidates);
 router.post("/users/salesmen", addSalesman);
 router.put("/users/salesmen/:id", updateSalesman);
 router.get("/users/salesmen/:id/invitees", getSalesmanInvitees);
-router.put("/users/:id/invited-by", setUserInvitedBy);
 router.put("/users/:id/role", updateUserRole);
 router.put("/users/:id/tax-exempt", updateUserTaxExempt);
 

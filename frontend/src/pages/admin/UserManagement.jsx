@@ -28,9 +28,6 @@ const UserManagement = () => {
     isLoadingUsers,
     isUpdatingRole,
     isUpdatingTaxExempt,
-    isUpdatingInvitedBy,
-    invitedByOptions,
-    handleSetInvitedBy,
     handlePageChange,
     handleLimitChange,
     handleSearchChange,
@@ -126,17 +123,13 @@ const UserManagement = () => {
               )}
             </TableCell>
 
-            {/* Invited By (salesman) */}
-            <TableCell truncate={false}>
-              <div className="flex justify-center">
-                <AdminFormSelect
-                  value={user.invitedBy?._id || "none"}
-                  onValueChange={(value) => handleSetInvitedBy(user._id, value)}
-                  options={invitedByOptions(user)}
-                  triggerClassName="w-40"
-                  disabled={isUpdatingInvitedBy}
-                />
-              </div>
+            {/* Invited By (salesman): read-only, set at sign-up */}
+            <TableCell className="text-center">
+              {user.invitedBy ? (
+                `${user.invitedBy.firstName || ""} ${user.invitedBy.lastName || ""}`.trim()
+              ) : (
+                <span className="text-muted-foreground">—</span>
+              )}
             </TableCell>
 
             {/* Tax Exempt */}
