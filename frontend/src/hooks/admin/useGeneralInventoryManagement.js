@@ -18,14 +18,10 @@ import {
 } from "@/utils/cloudinaryUpload";
 import useMediaPreview from "@/hooks/admin/useMediaPreview";
 import useAdminCrud from "@/hooks/admin/useAdminCrud";
-import {
-  INVENTORY_CATEGORY_OPTIONS,
-  isMinifigCategory,
-} from "@shared/inventoryData";
+import { isMinifigCategory } from "@shared/inventoryData";
+import useInventoryCategories from "@/hooks/admin/useInventoryCategories";
 import { NO_BADGE, normalizeItemBadge } from "@shared/itemBadges";
 import { toast } from "sonner";
-
-export const INVENTORY_TABS = INVENTORY_CATEGORY_OPTIONS;
 
 const initialFormData = {
   isActive: true,
@@ -76,6 +72,9 @@ const makeNewPreview = (
 const useGeneralInventoryManagement = () => {
   // ------------------------------- Tab State ------------------------------------
   const [activeTab, setActiveTab] = useState("accessories");
+  // Tabs: built-in categories plus any an admin added.
+  const { categories: inventoryTabs, refetch: refetchInventoryTabs } =
+    useInventoryCategories();
 
   // ------------------------------- Filter State ----------------------------------
   const [stockFilter, setStockFilter] = useState("");
@@ -477,6 +476,8 @@ const useGeneralInventoryManagement = () => {
   // ------------------------------- Return ------------------------------------
   return {
     ...crud,
+    inventoryTabs,
+    refetchInventoryTabs,
     activeTab,
     setActiveTab,
     handleTabChange,

@@ -7,12 +7,8 @@ import {
   useGetGeneralInventoryQuery,
   useGetCollectionsQuery,
 } from "@/redux/api/adminApi";
-import {
-  INVENTORY_CATEGORY_OPTIONS,
-  isMinifigCategory,
-} from "@shared/inventoryData";
-
-export const ADDON_ITEM_CATEGORIES = INVENTORY_CATEGORY_OPTIONS;
+import { isMinifigCategory } from "@shared/inventoryData";
+import useInventoryCategories from "@/hooks/admin/useInventoryCategories";
 
 import { toast } from "sonner";
 import { extractPaginatedData } from "@/utils/apiHelpers";
@@ -125,18 +121,23 @@ const useDealerAddonManagement = () => {
   });
 
   // ------------------------------- Item Category Filter ------------------------------------
+  // Built-in General Inventory categories plus any an admin added.
+  const { categories: itemCategories } = useInventoryCategories();
   const [itemCategory, setItemCategory] = useState("accessories");
 
   // Step the category filter to the previous/next tab (wraps around).
   // direction: +1 = next, -1 = previous.
-  const selectAdjacentCategory = useCallback((direction) => {
-    setItemCategory((current) => {
-      const idx = ADDON_ITEM_CATEGORIES.findIndex((c) => c.value === current);
-      if (idx === -1) return current;
-      const count = ADDON_ITEM_CATEGORIES.length;
-      return ADDON_ITEM_CATEGORIES[(idx + direction + count) % count].value;
-    });
-  }, []);
+  const selectAdjacentCategory = useCallback(
+    (direction) => {
+      setItemCategory((current) => {
+        const idx = itemCategories.findIndex((c) => c.value === current);
+        if (idx === -1) return current;
+        const count = itemCategories.length;
+        return itemCategories[(idx + direction + count) % count].value;
+      });
+    },
+    [itemCategories],
+  );
 
   // ------------------------------- Inventory Search (debounced) ------------------------------------
   const [itemSearch, setItemSearch] = useState("");
@@ -607,6 +608,7 @@ const useDealerAddonManagement = () => {
   // ------------------------------- Return ------------------------------------
   return {
     ...crud,
+    itemCategories,
     addons,
     totalItems,
     totalPages,

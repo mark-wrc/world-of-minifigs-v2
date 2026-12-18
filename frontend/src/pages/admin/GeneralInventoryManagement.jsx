@@ -1,5 +1,6 @@
 import React from "react";
-import { Zap } from "lucide-react";
+import { Zap, Tags } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -34,9 +35,8 @@ import AddUpdateItemDialog from "@/components/table/AddUpdateItemDialog";
 import MediaUpload from "@/components/shared/MediaUpload";
 import DeleteDialog from "@/components/table/DeleteDialog";
 import { display, formatCurrency } from "@/utils/formatting";
-import useGeneralInventoryManagement, {
-  INVENTORY_TABS,
-} from "@/hooks/admin/useGeneralInventoryManagement";
+import useGeneralInventoryManagement from "@/hooks/admin/useGeneralInventoryManagement";
+import ManageInventoryCategoriesDialog from "@/components/admin/inventory/ManageInventoryCategoriesDialog";
 import {
   BULK_MINIFIG_PART_TYPES,
   isMinifigCategory,
@@ -358,7 +358,10 @@ const GeneralInventoryManagement = () => {
     handleValueChange,
     handleCostSave,
     handleBinSave,
+    inventoryTabs,
+    refetchInventoryTabs,
   } = useGeneralInventoryManagement();
+  const [categoriesOpen, setCategoriesOpen] = React.useState(false);
 
   return (
     <div className="space-y-5">
@@ -370,24 +373,46 @@ const GeneralInventoryManagement = () => {
         onAction={handleAdd}
       />
 
-      {/* Category Tabs */}
-      <div className="flex gap-2 border-b">
-        {INVENTORY_TABS.map((tab) => (
-          <button
-            key={tab.value}
-            type="button"
-            onClick={() => handleTabChange(tab.value)}
-            className={[
-              "px-4 py-2 text-sm font-medium transition-colors cursor-pointer",
-              activeTab === tab.value
-                ? "border-b-2 border-primary text-primary"
-                : "text-muted-foreground hover:text-foreground",
-            ].join(" ")}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Category Tabs (built-in + admin-added), then the button to manage them */}
+      <div className="flex items-end gap-2 border-b">
+        <div className="flex flex-1 gap-2 overflow-x-auto">
+          {inventoryTabs.map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              onClick={() => handleTabChange(tab.value)}
+              className={[
+                "shrink-0 whitespace-nowrap px-4 py-2 text-sm font-medium transition-colors cursor-pointer",
+                activeTab === tab.value
+                  ? "border-b-2 border-primary text-primary"
+                  : "text-muted-foreground hover:text-foreground",
+              ].join(" ")}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="mb-1 shrink-0"
+          onClick={() => setCategoriesOpen(true)}
+        >
+          <Tags className="size-4" />
+          Categories
+        </Button>
       </div>
+
+      <ManageInventoryCategoriesDialog
+        open={categoriesOpen}
+        onOpenChange={setCategoriesOpen}
+        categories={inventoryTabs}
+        onRefresh={refetchInventoryTabs}
+        onAdded={(cat) => handleTabChange(cat.value)}
+        onDeleted={(cat) => {
+          if (activeTab === cat.value) handleTabChange("accessories");
+        }}
+      />
 
       {/* Table Layout */}
       <TableLayout

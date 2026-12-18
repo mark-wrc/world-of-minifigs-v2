@@ -118,6 +118,12 @@ import {
   deleteGeneralInventory,
 } from "../controllers/generalInventoryController.js";
 import {
+  getInventoryCategories,
+  createInventoryCategory,
+  updateInventoryCategory,
+  deleteInventoryCategory,
+} from "../controllers/inventoryCategoryController.js";
+import {
   createFlashSale,
   getAllFlashSales,
   getFlashSaleById,
@@ -250,6 +256,12 @@ router.put("/users/salesmen/:id", updateSalesman);
 router.get("/users/salesmen/:id/invitees", getSalesmanInvitees);
 router.put("/users/:id/role", updateUserRole);
 router.put("/users/:id/tax-exempt", updateUserTaxExempt);
+
+// General Inventory categories (built-in + admin-added)
+router.get("/inventory-categories", getInventoryCategories);
+router.post("/inventory-categories", createInventoryCategory);
+router.put("/inventory-categories/:id", updateInventoryCategory);
+router.delete("/inventory-categories/:id", deleteInventoryCategory);
 
 // General Inventory CRUD routes
 router.post("/general-inventory/bulk/validate", validateGeneralInventoryBulk);

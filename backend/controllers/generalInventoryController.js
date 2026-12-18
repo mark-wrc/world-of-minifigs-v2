@@ -1,11 +1,11 @@
 import GeneralInventory, {
-  INVENTORY_CATEGORIES,
   BULK_MINIFIG_PART_TYPES,
 } from "../models/generalInventory.model.js";
+import { isMinifigCategory } from "../../shared/inventoryData.js";
 import {
-  categoryLabel,
-  isMinifigCategory,
-} from "../../shared/inventoryData.js";
+  isKnownInventoryCategory,
+  inventoryCategoryLabel,
+} from "../utils/inventoryCategories.js";
 import { UPLOAD_FOLDERS } from "./uploadController.js";
 import Collection from "../models/collection.model.js";
 import Color from "../models/color.model.js";
@@ -98,9 +98,9 @@ const getSoldBagsMap = async (inventoryIds) => {
 
 // Name + color is unique across ALL tabs, so point the admin at the tab where
 // the clashing item lives — usually not the one they're adding from.
-const duplicateItemMessage = (existing, colorName) => {
+const duplicateItemMessage = async (existing, colorName) => {
   const where = existing?.category
-    ? `the ${categoryLabel(existing.category)} tab`
+    ? `the ${await inventoryCategoryLabel(existing.category)} tab`
     : "general inventory";
   return `"${existing.minifigName}" in ${colorName} already exists in ${where}. Use a different name or color, or edit the existing item there.`;
 };
@@ -172,9 +172,9 @@ const validateInventoryRow = async (item) => {
     throw new Error("Stock (bags) must be a non-negative integer");
   }
   if (!colorId) throw new Error("Color is required");
-  if (category && !INVENTORY_CATEGORIES.includes(category))
+  if (category && !(await isKnownInventoryCategory(category)))
     throw new Error(
-      `Category must be one of: ${INVENTORY_CATEGORIES.join(", ")}`,
+      "Category does not exist. Pick one of the General Inventory tabs.",
     );
 
   if (isMinifigCategory(category) && collectionIdList.length === 0)
@@ -212,7 +212,7 @@ const validateInventoryRow = async (item) => {
     { colorId },
   );
   if (existing) {
-    throw new Error(duplicateItemMessage(existing, color.colorName));
+    throw new Error(await duplicateItemMessage(existing, color.colorName));
   }
 
   return { collectionIdList };
@@ -400,7 +400,7 @@ export const getAllGeneralInventory = async (req, res) => {
 
     const baseFilter = {};
 
-    if (category && INVENTORY_CATEGORIES.includes(category)) {
+    if (category && (await isKnownInventoryCategory(category))) {
       baseFilter.category = category;
     }
 
@@ -688,7 +688,7 @@ export const updateGeneralInventory = async (req, res) => {
           return res.status(409).json({
             success: false,
             message: "Duplicate item",
-            description: duplicateItemMessage(
+            description: await duplicateItemMessage(
               existing,
               color?.colorName || "this color",
             ),
@@ -813,11 +813,12 @@ export const updateGeneralInventory = async (req, res) => {
     }
 
     if (category !== undefined) {
-      if (!INVENTORY_CATEGORIES.includes(category)) {
+      if (!(await isKnownInventoryCategory(category))) {
         return res.status(400).json({
           success: false,
           message: "Invalid category",
-          description: `Category must be one of: ${INVENTORY_CATEGORIES.join(", ")}.`,
+          description:
+            "Category does not exist. Pick one of the General Inventory tabs.",
         });
       }
       // Enforce collection required for minifigs

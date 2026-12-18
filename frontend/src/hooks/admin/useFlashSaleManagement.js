@@ -9,10 +9,10 @@ import {
   useGetGeneralInventoryQuery,
 } from "@/redux/api/adminApi";
 import {
-  INVENTORY_CATEGORY_OPTIONS,
   isMinifigCategory,
   BULK_MINIFIG_PART_TYPES,
 } from "@shared/inventoryData";
+import useInventoryCategories from "@/hooks/admin/useInventoryCategories";
 import { extractPaginatedData } from "@/utils/apiHelpers";
 import {
   sanitizeString,
@@ -20,8 +20,6 @@ import {
   sanitizeDecimalInput,
 } from "@/utils/formatting";
 import useAdminCrud from "@/hooks/admin/useAdminCrud";
-
-export const FLASH_SALE_ITEM_CATEGORIES = INVENTORY_CATEGORY_OPTIONS;
 
 export const DISCOUNT_TYPE_OPTIONS = [
   { value: "percent", label: "% off" },
@@ -91,6 +89,8 @@ const useFlashSaleManagement = () => {
   const [statusFilter, setStatusFilter] = useState("all");
 
   // ---- Inventory picker state (category tabs + debounced search) ----
+  // Built-in General Inventory categories plus any an admin added.
+  const { categories: itemCategories } = useInventoryCategories();
   const [itemCategory, setItemCategory] = useState("accessories");
   const [itemSearch, setItemSearch] = useState("");
   const [debouncedItemSearch, setDebouncedItemSearch] = useState("");
@@ -117,20 +117,20 @@ const useFlashSaleManagement = () => {
     setDebouncedItemSearch("");
   }, []);
 
-  const selectAdjacentCategory = useCallback((direction) => {
-    setItemCategory((current) => {
-      const idx = FLASH_SALE_ITEM_CATEGORIES.findIndex(
-        (c) => c.value === current,
-      );
-      if (idx === -1) return current;
-      const count = FLASH_SALE_ITEM_CATEGORIES.length;
-      const next =
-        FLASH_SALE_ITEM_CATEGORIES[(idx + direction + count) % count].value;
-      return next;
-    });
-    setItemSearch("");
-    setDebouncedItemSearch("");
-  }, []);
+  const selectAdjacentCategory = useCallback(
+    (direction) => {
+      setItemCategory((current) => {
+        const idx = itemCategories.findIndex((c) => c.value === current);
+        if (idx === -1) return current;
+        const count = itemCategories.length;
+        const next = itemCategories[(idx + direction + count) % count].value;
+        return next;
+      });
+      setItemSearch("");
+      setDebouncedItemSearch("");
+    },
+    [itemCategories],
+  );
 
   // ---- Mutations ----
   const [createFlashSale, { isLoading: isCreating }] =
@@ -422,6 +422,7 @@ const useFlashSaleManagement = () => {
 
   return {
     ...crud,
+    itemCategories,
     flashSales,
     totalItems,
     totalPages,

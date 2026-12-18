@@ -19,9 +19,11 @@ const generalInventorySchema = new mongoose.Schema(
       index: true,
     },
 
+    // A built-in category (shared/inventoryData.js) or one added by an admin
+    // (InventoryCategory). Checked in the controller, since admin-added ones
+    // live in the database.
     category: {
       type: String,
-      enum: [...INVENTORY_CATEGORIES, null],
       default: null,
       index: true,
     },

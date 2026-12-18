@@ -33,7 +33,6 @@ import { isMinifigCategory, perBagUnit } from "@shared/inventoryData";
 import CommonImage from "@/components/shared/CommonImage";
 import MediaUpload from "@/components/shared/MediaUpload";
 import useDealerAddonManagement, {
-  ADDON_ITEM_CATEGORIES,
   ADDON_CHANNEL_SELECT_OPTIONS,
   ADDON_QUANTITY_MODE_OPTIONS,
 } from "@/hooks/admin/useDealerAddonManagement";
@@ -137,6 +136,7 @@ const DealerAddonManagement = () => {
     handleAddPreviewImages,
     handleRemovePreviewImage,
     handlePreviewImageLabelChange,
+    itemCategories,
   } = useDealerAddonManagement();
 
   const activeTabRef = useRef(null);
@@ -338,7 +338,7 @@ const DealerAddonManagement = () => {
                     {/* Category tabs — single scrollable row; use ←/→ keys to
                         switch tabs and reach off-screen ones */}
                     <div className="flex border-b px-1 pt-1 overflow-x-auto scrollbar-thin scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/40">
-                      {ADDON_ITEM_CATEGORIES.map((cat) => (
+                      {itemCategories.map((cat) => (
                         <button
                           key={cat.value}
                           type="button"

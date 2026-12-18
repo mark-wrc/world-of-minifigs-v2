@@ -72,6 +72,7 @@ export const adminApi = createApi({
     "RewardAddon",
     "Order",
     "GeneralInventory",
+    "InventoryCategory",
     "FlashSale",
   ],
   endpoints: (builder) => ({
@@ -821,6 +822,39 @@ export const adminApi = createApi({
     }),
 
 
+    // ==================== General Inventory Categories ====================
+    // Built-in categories plus the ones admins add (e.g. "Megafigs").
+    getInventoryCategories: builder.query({
+      query: () => ({ url: "/inventory-categories", method: "GET" }),
+      providesTags: ["InventoryCategory"],
+    }),
+
+    createInventoryCategory: builder.mutation({
+      query: (body) => ({
+        url: "/inventory-categories",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["InventoryCategory"],
+    }),
+
+    updateInventoryCategory: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/inventory-categories/${id}`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["InventoryCategory"],
+    }),
+
+    deleteInventoryCategory: builder.mutation({
+      query: (id) => ({
+        url: `/inventory-categories/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["InventoryCategory"],
+    }),
+
     // ==================== General Inventory Management ====================
     getGeneralInventory: builder.query({
       query: (params = {}) => ({
@@ -1022,6 +1056,10 @@ export const {
   useUpdateUserRoleMutation,
   useUpdateUserTaxExemptMutation,
 
+  useGetInventoryCategoriesQuery,
+  useCreateInventoryCategoryMutation,
+  useUpdateInventoryCategoryMutation,
+  useDeleteInventoryCategoryMutation,
   useGetGeneralInventoryQuery,
   useValidateGeneralInventoryBulkMutation,
   useCreateGeneralInventoryBulkMutation,

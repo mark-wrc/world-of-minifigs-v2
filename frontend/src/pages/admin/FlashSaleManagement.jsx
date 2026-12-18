@@ -38,7 +38,6 @@ import DeleteDialog from "@/components/table/DeleteDialog";
 import { formatCurrency, display } from "@/utils/formatting";
 import { isMinifigCategory } from "@shared/inventoryData";
 import useFlashSaleManagement, {
-  FLASH_SALE_ITEM_CATEGORIES,
   FLASH_SALE_STATUS_FILTERS,
   previewSalePrice,
 } from "@/hooks/admin/useFlashSaleManagement";
@@ -146,6 +145,7 @@ const FlashSaleManagement = () => {
     handleLimitChange,
     handleSearchChange,
     setDeleteDialogOpen,
+    itemCategories,
   } = useFlashSaleManagement();
 
   const activeTabRef = useRef(null);
@@ -348,7 +348,7 @@ const FlashSaleManagement = () => {
               <DropdownMenuContent onKeyDown={handleCategoryKeyDown}>
                 {/* Category tabs */}
                 <div className="flex border-b px-1 pt-1 overflow-x-auto scrollbar-thin">
-                  {FLASH_SALE_ITEM_CATEGORIES.map((cat) => (
+                  {itemCategories.map((cat) => (
                     <button
                       key={cat.value}
                       type="button"
