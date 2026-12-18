@@ -37,6 +37,7 @@ import AddUpdateItemDialog from "@/components/table/AddUpdateItemDialog";
 import DeleteDialog from "@/components/table/DeleteDialog";
 import { formatCurrency, display } from "@/utils/formatting";
 import { isMinifigCategory } from "@shared/inventoryData";
+import CategoryTabs from "@/components/admin/inventory/CategoryTabs";
 import useFlashSaleManagement, {
   FLASH_SALE_STATUS_FILTERS,
   previewSalePrice,
@@ -346,31 +347,15 @@ const FlashSaleManagement = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent onKeyDown={handleCategoryKeyDown}>
-                {/* Category tabs — wrap onto another line when there are
-                    more than fit */}
-                <div className="flex flex-wrap border-b px-1 pt-1">
-                  {itemCategories.map((cat) => (
-                    <button
-                      key={cat.value}
-                      type="button"
-                      ref={
-                        itemCategory === cat.value ? activeTabRef : undefined
-                      }
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        setItemCategory(cat.value);
-                      }}
-                      className={[
-                        "shrink-0 px-4 py-2 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap",
-                        itemCategory === cat.value
-                          ? "border-b-2 border-primary text-primary"
-                          : "text-muted-foreground hover:text-foreground",
-                      ].join(" ")}
-                    >
-                      {cat.label}
-                    </button>
-                  ))}
-                </div>
+                {/* Category tabs: built-in tabs, added categories under
+                    "More"; ←/→ keys also switch tabs */}
+                <CategoryTabs
+                  categories={itemCategories}
+                  value={itemCategory}
+                  onChange={setItemCategory}
+                  activeRef={activeTabRef}
+                  rowClassName="px-1 pt-1"
+                />
 
                 <DropdownMenuLabel className="border-b p-0">
                   <div className="relative">

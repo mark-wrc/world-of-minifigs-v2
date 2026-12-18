@@ -18,7 +18,7 @@ themselves are made in Admin > Dealer Add-ons as today, and "Display on"
     deleted, so nothing about them changes);
   - categories added by an admin, with their item count, a rename button and a
     delete button.
-- Type a name and press **Add**: the new tab appears straight away and opens.
+- Type a name and press **Add**: the new category opens straight away.
   Items are added to it with "Add Inventory" while on that tab, the same way
   as every other tab.
 - **Rename** changes the tab name only. Items stay in the category.
@@ -26,8 +26,14 @@ themselves are made in Admin > Dealer Add-ons as today, and "Display on"
   in a category that no longer exists.
 - The new tabs also appear in the item picker of **Dealer Add-ons** and
   **Flash Sales**.
-- In all three places the category tabs wrap onto another line when the
-  window is too narrow, so every tab stays visible and clickable.
+- **Where added categories show:** the 8 built-in tabs stay exactly as
+  they are. Added categories sit under a **More** tab at the end of the row
+  (it only appears once a category has been added). More opens a list of the
+  added categories under the tabs, with a search box once there are more than
+  8, so it stays tidy even with 50. When one is picked, the More tab shows
+  its name (e.g. "Megafigs") and is underlined as the active tab. This is the
+  same on General Inventory, the add-on item picker and the flash sale item
+  picker. The tab row wraps onto a second line if the window is very narrow.
 
 Dealers, wholesalers and customers see no change: they see the add-on cards
 admins make, as today.
@@ -68,16 +74,18 @@ Backend
 Frontend
 - `frontend/src/components/admin/inventory/ManageInventoryCategoriesDialog.jsx`
   (new): the Categories window.
+- `frontend/src/components/admin/inventory/CategoryTabs.jsx` (new): the
+  built-in tabs plus the "More" tab and its list, used in all three places.
 - `frontend/src/hooks/admin/useInventoryCategories.js` (new): the category
   list for tabs and pickers (shows the built-in ones straight away).
 - `frontend/src/redux/api/adminApi.js`: the 4 routes.
 - `frontend/src/pages/admin/GeneralInventoryManagement.jsx`,
-  `hooks/admin/useGeneralInventoryManagement.js`: tabs from the list (they wrap
-  onto another line when the window is narrow) and the Categories button.
+  `hooks/admin/useGeneralInventoryManagement.js`: the category tabs and the
+  Categories button.
 - `frontend/src/pages/admin/dealer/DealerAddonManagement.jsx`,
   `hooks/admin/useDealerAddonManagement.js`,
   `frontend/src/pages/admin/FlashSaleManagement.jsx`,
-  `hooks/admin/useFlashSaleManagement.js`: picker tabs from the list.
+  `hooks/admin/useFlashSaleManagement.js`: the category tabs in the item pickers.
 
 ## Testing
 
@@ -88,7 +96,8 @@ Frontend
   renaming (items stay), moving an item, deleting (refused while it has items),
   built-in categories untouched, and customers/dealers not allowed.
 - Clicked through a local copy loaded with a read-only copy of the live
-  catalogue and staff lists: Categories window, adding "Megafigs", its new
-  General Inventory tab, and the Megafigs tab in the add-on item picker.
+  catalogue and staff lists: Categories window, adding "Megafigs", the More
+  tab on General Inventory and in the add-on item picker, and 50 added
+  categories at once (the list scrolls; the search finds "Megafigs").
 - `vite build` passes. `eslint` reports nothing new (the new files are clean;
   the touched files have the same messages as on main).

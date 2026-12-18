@@ -37,6 +37,7 @@ import DeleteDialog from "@/components/table/DeleteDialog";
 import { display, formatCurrency } from "@/utils/formatting";
 import useGeneralInventoryManagement from "@/hooks/admin/useGeneralInventoryManagement";
 import ManageInventoryCategoriesDialog from "@/components/admin/inventory/ManageInventoryCategoriesDialog";
+import CategoryTabs from "@/components/admin/inventory/CategoryTabs";
 import {
   BULK_MINIFIG_PART_TYPES,
   isMinifigCategory,
@@ -373,36 +374,24 @@ const GeneralInventoryManagement = () => {
         onAction={handleAdd}
       />
 
-      {/* Category Tabs (built-in + admin-added), then the button to manage
-          them. Tabs wrap onto another line when the window is narrow. */}
-      <div className="flex items-end gap-2 border-b">
-        <div className="flex flex-1 flex-wrap gap-x-2">
-          {inventoryTabs.map((tab) => (
-            <button
-              key={tab.value}
-              type="button"
-              onClick={() => handleTabChange(tab.value)}
-              className={[
-                "shrink-0 whitespace-nowrap px-4 py-2 text-sm font-medium transition-colors cursor-pointer",
-                activeTab === tab.value
-                  ? "border-b-2 border-primary text-primary"
-                  : "text-muted-foreground hover:text-foreground",
-              ].join(" ")}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="mb-1 shrink-0"
-          onClick={() => setCategoriesOpen(true)}
-        >
-          <Tags className="size-4" />
-          Categories
-        </Button>
-      </div>
+      {/* Category tabs: built-in tabs, added categories under "More", and the
+          button to manage them */}
+      <CategoryTabs
+        categories={inventoryTabs}
+        value={activeTab}
+        onChange={handleTabChange}
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            className="mb-1 shrink-0"
+            onClick={() => setCategoriesOpen(true)}
+          >
+            <Tags className="size-4" />
+            Categories
+          </Button>
+        }
+      />
 
       <ManageInventoryCategoriesDialog
         open={categoriesOpen}
