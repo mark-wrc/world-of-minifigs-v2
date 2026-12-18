@@ -335,9 +335,9 @@ const DealerAddonManagement = () => {
                   </DropdownMenuTrigger>
 
                   <DropdownMenuContent onKeyDown={handleCategoryKeyDown}>
-                    {/* Category tabs — single scrollable row; use ←/→ keys to
-                        switch tabs and reach off-screen ones */}
-                    <div className="flex border-b px-1 pt-1 overflow-x-auto scrollbar-thin scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/40">
+                    {/* Category tabs — wrap onto another line when there are
+                        more than fit; ←/→ keys also switch tabs */}
+                    <div className="flex flex-wrap border-b px-1 pt-1">
                       {itemCategories.map((cat) => (
                         <button
                           key={cat.value}

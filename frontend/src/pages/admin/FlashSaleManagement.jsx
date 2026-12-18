@@ -346,8 +346,9 @@ const FlashSaleManagement = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent onKeyDown={handleCategoryKeyDown}>
-                {/* Category tabs */}
-                <div className="flex border-b px-1 pt-1 overflow-x-auto scrollbar-thin">
+                {/* Category tabs — wrap onto another line when there are
+                    more than fit */}
+                <div className="flex flex-wrap border-b px-1 pt-1">
                   {itemCategories.map((cat) => (
                     <button
                       key={cat.value}

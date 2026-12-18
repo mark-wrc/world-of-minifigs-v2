@@ -26,6 +26,8 @@ themselves are made in Admin > Dealer Add-ons as today, and "Display on"
   in a category that no longer exists.
 - The new tabs also appear in the item picker of **Dealer Add-ons** and
   **Flash Sales**.
+- In all three places the category tabs wrap onto another line when the
+  window is too narrow, so every tab stays visible and clickable.
 
 Dealers, wholesalers and customers see no change: they see the add-on cards
 admins make, as today.
@@ -70,8 +72,8 @@ Frontend
   list for tabs and pickers (shows the built-in ones straight away).
 - `frontend/src/redux/api/adminApi.js`: the 4 routes.
 - `frontend/src/pages/admin/GeneralInventoryManagement.jsx`,
-  `hooks/admin/useGeneralInventoryManagement.js`: tabs from the list (the row
-  scrolls when there are many) and the Categories button.
+  `hooks/admin/useGeneralInventoryManagement.js`: tabs from the list (they wrap
+  onto another line when the window is narrow) and the Categories button.
 - `frontend/src/pages/admin/dealer/DealerAddonManagement.jsx`,
   `hooks/admin/useDealerAddonManagement.js`,
   `frontend/src/pages/admin/FlashSaleManagement.jsx`,

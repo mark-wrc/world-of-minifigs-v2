@@ -373,9 +373,10 @@ const GeneralInventoryManagement = () => {
         onAction={handleAdd}
       />
 
-      {/* Category Tabs (built-in + admin-added), then the button to manage them */}
+      {/* Category Tabs (built-in + admin-added), then the button to manage
+          them. Tabs wrap onto another line when the window is narrow. */}
       <div className="flex items-end gap-2 border-b">
-        <div className="flex flex-1 gap-2 overflow-x-auto">
+        <div className="flex flex-1 flex-wrap gap-x-2">
           {inventoryTabs.map((tab) => (
             <button
               key={tab.value}
