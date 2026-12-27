@@ -46,16 +46,30 @@ const readLabel = (raw) => {
   return { label };
 };
 
-// Does the name (or its stored value) clash with another category, built-in
-// or admin-added? `excludeId` skips the category being renamed.
-const findClash = async (label, value, excludeId = null) => {
+// Does the name clash with another category's current name, built-in or
+// admin-added? Near-identical names ("Custom-Prints" / "Custom Prints") clash
+// too. A renamed category's old name is free to use again. `excludeId` skips
+// the category being renamed.
+const findClash = (all, label, excludeId = null) => {
   const lower = label.toLowerCase();
-  const all = await listInventoryCategories();
+  const value = toCategoryValue(label);
   return all.find(
     (c) =>
       String(c._id || "") !== String(excludeId || "-") &&
-      (c.label.toLowerCase() === lower || c.value === value),
+      (c.label.toLowerCase() === lower ||
+        toCategoryValue(c.label) === value ||
+        (c.builtIn && c.value === value)),
   );
+};
+
+// The stored value for a new category. A renamed category keeps its original
+// value, so that one may be taken: then use "megafigs-2", "megafigs-3", ...
+const freeCategoryValue = (all, label) => {
+  const base = toCategoryValue(label);
+  const taken = new Set(all.map((c) => c.value));
+  let value = base;
+  for (let n = 2; taken.has(value); n += 1) value = `${base}-${n}`;
+  return value;
 };
 
 //------------------------------------------------ Get All ------------------------------------------
@@ -89,8 +103,8 @@ export const createInventoryCategory = async (req, res) => {
     const { label, error } = readLabel(req.body?.label);
     if (error) return badRequest(res, 400, ...error);
 
-    const value = toCategoryValue(label);
-    const clash = await findClash(label, value);
+    const all = await listInventoryCategories();
+    const clash = findClash(all, label);
     if (clash) {
       return badRequest(
         res,
@@ -101,7 +115,7 @@ export const createInventoryCategory = async (req, res) => {
     }
 
     const category = await InventoryCategory.create({
-      value,
+      value: freeCategoryValue(all, label),
       label,
       createdBy: req.user._id,
     });
@@ -157,7 +171,11 @@ export const updateInventoryCategory = async (req, res) => {
     if (error) return badRequest(res, 400, ...error);
 
     // Only the name changes; the stored value (and so every item) stays.
-    const clash = await findClash(label, null, category._id);
+    const clash = findClash(
+      await listInventoryCategories(),
+      label,
+      category._id,
+    );
     if (clash) {
       return badRequest(
         res,

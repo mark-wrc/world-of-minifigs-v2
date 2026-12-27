@@ -12,8 +12,8 @@ themselves are made in Admin > Dealer Add-ons as today, and "Display on"
 
 ## What admins see
 
-- **General Inventory** has a new **Categories** button at the end of the tab
-  row. It opens a small window that lists every category:
+- **General Inventory** has a new **Manage Categories** button in the page
+  header, next to "Add Inventory". It opens a small window that lists every category:
   - the 8 existing categories, marked "Built-in" (they can't be renamed or
     deleted, so nothing about them changes);
   - categories added by an admin, with their item count, a rename button and a
@@ -22,18 +22,22 @@ themselves are made in Admin > Dealer Add-ons as today, and "Display on"
   Items are added to it with "Add Inventory" while on that tab, the same way
   as every other tab.
 - **Rename** changes the tab name only. Items stay in the category.
-- **Delete** only works when the category has no items, so items never end up
-  in a category that no longer exists.
+- **Delete** asks for confirmation in the standard delete dialog. It only works
+  when the category has no items (otherwise a message says how many are left),
+  so items never end up in a category that no longer exists.
 - The new tabs also appear in the item picker of **Dealer Add-ons** and
   **Flash Sales**.
 - **Where added categories show:** the 8 built-in tabs stay exactly as
   they are. Added categories sit under a **More** tab at the end of the row
-  (it only appears once a category has been added). More opens a list of the
-  added categories under the tabs, with a search box once there are more than
-  8, so it stays tidy even with 50. When one is picked, the More tab shows
-  its name (e.g. "Megafigs") and is underlined as the active tab. This is the
+  (it only appears once a category has been added). More opens a
+  drop-down menu of the added categories with their item counts, and a search
+  box once there are more than 8, so it stays tidy even with 50. When one is
+  picked, the More tab shows its name (e.g. "Megafigs"), is underlined as the
+  active tab, and the menu ticks it. This is the
   same on General Inventory, the add-on item picker and the flash sale item
-  picker. The tab row wraps onto a second line if the window is very narrow.
+  picker. On General Inventory the tab row wraps onto a second line if the
+  window is very narrow. The two item pickers always keep one line: built-in
+  tabs that don't fit move to the top of the More menu.
 
 Dealers, wholesalers and customers see no change: they see the add-on cards
 admins make, as today.
@@ -43,7 +47,9 @@ admins make, as today.
 - New collection `inventorycategories` (`backend/models/inventoryCategory.model.js`):
   `{ value, label }`. `value` is made from the name ("Custom Prints" ->
   `custom-prints`), is what items store in `GeneralInventory.category`, and
-  never changes; `label` is the name shown and can be renamed.
+  never changes; `label` is the name shown and can be renamed. After a rename
+  the old name can be used again: the new category gets the next free value
+  (`megafigs-2`).
 - The 8 built-in categories stay in `shared/inventoryData.js` unchanged.
 - `GeneralInventory.category` no longer has a fixed list in the model; the
   controller checks it instead (built-in or added). Every existing item keeps
@@ -81,7 +87,7 @@ Frontend
 - `frontend/src/redux/api/adminApi.js`: the 4 routes.
 - `frontend/src/pages/admin/GeneralInventoryManagement.jsx`,
   `hooks/admin/useGeneralInventoryManagement.js`: the category tabs and the
-  Categories button.
+  Manage Categories button.
 - `frontend/src/pages/admin/dealer/DealerAddonManagement.jsx`,
   `hooks/admin/useDealerAddonManagement.js`,
   `frontend/src/pages/admin/FlashSaleManagement.jsx`,

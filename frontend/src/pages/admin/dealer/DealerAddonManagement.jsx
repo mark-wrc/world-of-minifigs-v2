@@ -344,6 +344,7 @@ const DealerAddonManagement = () => {
                       onChange={setItemCategory}
                       activeRef={activeTabRef}
                       rowClassName="px-1 pt-1"
+                      singleLine
                     />
 
                     <DropdownMenuLabel className="border-b p-0">

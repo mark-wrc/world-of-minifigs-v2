@@ -826,7 +826,8 @@ export const adminApi = createApi({
     // Built-in categories plus the ones admins add (e.g. "Megafigs").
     getInventoryCategories: builder.query({
       query: () => ({ url: "/inventory-categories", method: "GET" }),
-      providesTags: ["InventoryCategory"],
+      // GeneralInventory too, so the item counts stay current.
+      providesTags: ["InventoryCategory", "GeneralInventory"],
     }),
 
     createInventoryCategory: builder.mutation({

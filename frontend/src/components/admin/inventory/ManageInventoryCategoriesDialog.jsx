@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import DeleteDialog from "@/components/table/DeleteDialog";
 import {
   useCreateInventoryCategoryMutation,
   useUpdateInventoryCategoryMutation,
@@ -39,7 +40,8 @@ const ManageInventoryCategoriesDialog = ({
   const [newLabel, setNewLabel] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [editLabel, setEditLabel] = useState("");
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [categoryToDelete, setCategoryToDelete] = useState(null);
 
   const [createCategory, { isLoading: isCreating }] =
     useCreateInventoryCategoryMutation();
@@ -58,7 +60,7 @@ const ManageInventoryCategoriesDialog = ({
     if (!next) {
       setNewLabel("");
       setEditingId(null);
-      setConfirmDeleteId(null);
+      setDeleteOpen(false);
     }
     onOpenChange(next);
   };
@@ -93,13 +95,29 @@ const ManageInventoryCategoriesDialog = ({
     }
   };
 
-  const handleDelete = async (category) => {
+  // A category with items can't be deleted: say why instead of asking.
+  const askDelete = (category) => {
+    const count = category.itemCount ?? 0;
+    if (count > 0) {
+      toast.error("Category still has items", {
+        description: `"${category.label}" has ${count} item${count === 1 ? "" : "s"}. Delete those items first.`,
+      });
+      return;
+    }
+    setEditingId(null);
+    setCategoryToDelete(category);
+    setDeleteOpen(true);
+  };
+
+  const handleDelete = async () => {
+    const category = categoryToDelete;
+    if (!category) return;
     try {
       const res = await deleteCategory(category._id).unwrap();
       toast.success(res.message || "Category deleted", {
         description: res.description,
       });
-      setConfirmDeleteId(null);
+      setDeleteOpen(false);
       onDeleted?.(category);
     } catch (err) {
       showError(err, "Couldn't delete the category");
@@ -125,10 +143,10 @@ const ManageInventoryCategoriesDialog = ({
             <Input
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
-              placeholder="New category name, e.g. Megafigs"
+              placeholder="Enter category name..."
               maxLength={MAX_LABEL}
               disabled={busy}
-              aria-label="New category name"
+              aria-label="Category name"
             />
           </div>
           <Button type="submit" disabled={busy || !newLabel.trim()}>
@@ -142,7 +160,6 @@ const ManageInventoryCategoriesDialog = ({
           {categories.map((cat) => {
             const count = cat.itemCount ?? 0;
             const isEditing = editingId === cat._id;
-            const isConfirming = confirmDeleteId === cat._id;
             return (
               <li
                 key={cat.value}
@@ -191,68 +208,48 @@ const ManageInventoryCategoriesDialog = ({
                         ? "Built-in"
                         : `${count} item${count === 1 ? "" : "s"}`}
                     </span>
-                    {!cat.builtIn &&
-                      (isConfirming ? (
-                        <>
-                          <span className="text-xs">Delete?</span>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => handleDelete(cat)}
-                            disabled={busy}
-                          >
-                            Yes, delete
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setConfirmDeleteId(null)}
-                            disabled={busy}
-                          >
-                            No
-                          </Button>
-                        </>
-                      ) : (
-                        <>
-                          <Button
-                            size="icon-sm"
-                            variant="outline"
-                            title={`Rename ${cat.label}`}
-                            aria-label={`Rename ${cat.label}`}
-                            onClick={() => {
-                              setConfirmDeleteId(null);
-                              setEditingId(cat._id);
-                              setEditLabel(cat.label);
-                            }}
-                            disabled={busy}
-                          >
-                            <Pencil className="size-3.5" />
-                          </Button>
-                          <Button
-                            size="icon-sm"
-                            variant="outline"
-                            title={
-                              count > 0
-                                ? "Delete its items first"
-                                : `Delete ${cat.label}`
-                            }
-                            aria-label={`Delete ${cat.label}`}
-                            onClick={() => {
-                              setEditingId(null);
-                              setConfirmDeleteId(cat._id);
-                            }}
-                            disabled={busy || count > 0}
-                          >
-                            <Trash2 className="size-3.5" />
-                          </Button>
-                        </>
-                      ))}
+                    {!cat.builtIn && (
+                      <>
+                        <Button
+                          size="icon-sm"
+                          variant="outline"
+                          title={`Rename ${cat.label}`}
+                          aria-label={`Rename ${cat.label}`}
+                          onClick={() => {
+                            setEditingId(cat._id);
+                            setEditLabel(cat.label);
+                          }}
+                          disabled={busy}
+                        >
+                          <Pencil className="size-3.5" />
+                        </Button>
+                        <Button
+                          size="icon-sm"
+                          variant="outline"
+                          title={`Delete ${cat.label}`}
+                          aria-label={`Delete ${cat.label}`}
+                          onClick={() => askDelete(cat)}
+                          disabled={busy}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </>
+                    )}
                   </>
                 )}
               </li>
             );
           })}
         </ul>
+
+        <DeleteDialog
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          itemName={categoryToDelete?.label}
+          title="Delete Category"
+          onConfirm={handleDelete}
+          isLoading={isDeleting}
+        />
       </DialogContent>
     </Dialog>
   );

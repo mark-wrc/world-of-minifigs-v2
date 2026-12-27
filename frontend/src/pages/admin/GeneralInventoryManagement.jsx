@@ -372,25 +372,19 @@ const GeneralInventoryManagement = () => {
         description="Manage your general stock and bulk upload new items"
         actionLabel="Add Inventory"
         onAction={handleAdd}
+        secondaryAction={
+          <Button variant="outline" onClick={() => setCategoriesOpen(true)}>
+            <Tags className="size-4" />
+            Manage Categories
+          </Button>
+        }
       />
 
-      {/* Category tabs: built-in tabs, added categories under "More", and the
-          button to manage them */}
+      {/* Category tabs: built-in tabs, added categories under "More" */}
       <CategoryTabs
         categories={inventoryTabs}
         value={activeTab}
         onChange={handleTabChange}
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            className="mb-1 shrink-0"
-            onClick={() => setCategoriesOpen(true)}
-          >
-            <Tags className="size-4" />
-            Categories
-          </Button>
-        }
       />
 
       <ManageInventoryCategoriesDialog
