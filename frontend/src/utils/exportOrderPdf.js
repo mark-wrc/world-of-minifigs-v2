@@ -124,6 +124,31 @@ const drawStruckPrice = (doc, cell, text) => {
   resetText(doc);
 };
 
+// Picking order for an add-on's items: by bin location, in natural order (so
+// "A3-12" comes before "A10-1"), items with no bin last, then by name. Only the
+// PDF's order changes — the saved order and its line keys (a<i>s<j>) stay as
+// they are. Returns [{ sub, si }] where si is the item's index in the order.
+const textOf = (v) => String(v ?? "").trim();
+export const subItemsByBin = (subItems = []) =>
+  subItems
+    .map((sub, si) => ({ sub, si }))
+    .sort((a, b) => {
+      const binA = textOf(a.sub?.bin);
+      const binB = textOf(b.sub?.bin);
+      if (!binA !== !binB) return binA ? -1 : 1;
+      return (
+        binA.localeCompare(binB, undefined, {
+          numeric: true,
+          sensitivity: "base",
+        }) ||
+        textOf(a.sub?.name).localeCompare(textOf(b.sub?.name), undefined, {
+          numeric: true,
+          sensitivity: "base",
+        }) ||
+        a.si - b.si
+      );
+    });
+
 const ensureSpace = (doc, y, needed = 35) => {
   if (y + needed > 282) {
     doc.addPage();
@@ -980,19 +1005,28 @@ const buildOrderPdf = async (
         y += 10;
 
         if (addon.subItems?.length > 0) {
+          // Rows in picking order (by bin). Images and flash-sale chips are
+          // looked up by row, so they follow their item.
+          const rows = subItemsByBin(addon.subItems);
+          const rowImgs = {};
+          rows.forEach(({ si }, ri) => {
+            const img = addonImgs[ai]?.[si];
+            if (img) rowImgs[ri] = img;
+          });
+
           // Flash-sale lines, keyed by row: a chip over the thumbnail plus the
           // struck pre-sale figure under the unit price actually charged.
           const sales = {};
-          addon.subItems.forEach((s, si) => {
+          rows.forEach(({ sub: s }, ri) => {
             const info = flashSaleInfo(s);
-            if (info) sales[si] = info;
+            if (info) sales[ri] = info;
           });
 
           y = itemsTableWithImages(
             doc,
             y,
             ["Item", "Color", "Bin", "Per Bag", "Bags", "Unit Price", "Total"],
-            addon.subItems.map((s) => [
+            rows.map(({ sub: s }) => [
               safe(s.name),
               safe(s.colorName),
               safe(s.bin),
@@ -1003,7 +1037,7 @@ const buildOrderPdf = async (
               s.pricePerBag > 0 ? formatCurrency(s.pricePerBag) : "Free",
               s.totalPrice > 0 ? formatCurrency(s.totalPrice) : "Free",
             ]),
-            addonImgs[ai] ?? {},
+            rowImgs,
             {
               1: { halign: "left", cellWidth: 38 },
               2: { halign: "left", cellWidth: 28 },
