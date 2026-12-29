@@ -37,7 +37,8 @@ themselves are made in Admin > Dealer Add-ons as today, and "Display on"
   same on General Inventory, the add-on item picker and the flash sale item
   picker. On General Inventory the tab row wraps onto a second line if the
   window is very narrow. The two item pickers always keep one line: built-in
-  tabs that don't fit move to the top of the More menu.
+  tabs that don't fit move to the top of the More menu. They list active items
+  only, and their item counts leave out inactive items.
 
 Dealers, wholesalers and customers see no change: they see the add-on cards
 admins make, as today.

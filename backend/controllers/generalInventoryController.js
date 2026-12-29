@@ -432,7 +432,8 @@ export const getAllGeneralInventory = async (req, res) => {
     }
 
     if (status === "active") {
-      baseFilter.isActive = true;
+      // Same rule as the rest of the admin: active unless switched off.
+      baseFilter.isActive = { $ne: false };
     } else if (status === "inactive") {
       baseFilter.isActive = false;
     }

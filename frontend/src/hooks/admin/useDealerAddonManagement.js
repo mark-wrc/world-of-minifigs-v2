@@ -122,7 +122,9 @@ const useDealerAddonManagement = () => {
 
   // ------------------------------- Item Category Filter ------------------------------------
   // Built-in General Inventory categories plus any an admin added.
-  const { categories: itemCategories } = useInventoryCategories();
+  const { categories: itemCategories } = useInventoryCategories({
+    activeOnly: true,
+  });
   const [itemCategory, setItemCategory] = useState("accessories");
 
   // Step the category filter to the previous/next tab (wraps around).
@@ -197,6 +199,7 @@ const useDealerAddonManagement = () => {
     limit: "all",
     search: debouncedItemSearch || undefined,
     category: itemCategory,
+    status: "active", // inactive items can't be picked
   });
 
   const isLoadingInventory = isInventoryLoading || isInventoryFetching;

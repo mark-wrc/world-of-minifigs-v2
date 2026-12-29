@@ -77,14 +77,21 @@ export const getInventoryCategories = async (req, res) => {
   try {
     const categories = await listInventoryCategories();
     const counts = await GeneralInventory.aggregate([
-      { $group: { _id: "$category", count: { $sum: 1 } } },
+      {
+        $group: {
+          _id: "$category",
+          count: { $sum: 1 },
+          active: { $sum: { $cond: [{ $eq: ["$isActive", false] }, 0, 1] } },
+        },
+      },
     ]);
-    const countOf = new Map(counts.map((c) => [c._id, c.count]));
+    const countOf = new Map(counts.map((c) => [c._id, c]));
     return res.status(200).json({
       success: true,
       categories: categories.map((c) => ({
         ...c,
-        itemCount: countOf.get(c.value) || 0,
+        itemCount: countOf.get(c.value)?.count || 0,
+        activeCount: countOf.get(c.value)?.active || 0,
       })),
     });
   } catch (error) {

@@ -90,7 +90,9 @@ const useFlashSaleManagement = () => {
 
   // ---- Inventory picker state (category tabs + debounced search) ----
   // Built-in General Inventory categories plus any an admin added.
-  const { categories: itemCategories } = useInventoryCategories();
+  const { categories: itemCategories } = useInventoryCategories({
+    activeOnly: true,
+  });
   const [itemCategory, setItemCategory] = useState("accessories");
   const [itemSearch, setItemSearch] = useState("");
   const [debouncedItemSearch, setDebouncedItemSearch] = useState("");
@@ -175,6 +177,7 @@ const useFlashSaleManagement = () => {
     limit: "all",
     search: debouncedItemSearch || undefined,
     category: itemCategory,
+    status: "active", // inactive items can't be picked
   });
   const isLoadingInventory = isInventoryLoading || isInventoryFetching;
 
